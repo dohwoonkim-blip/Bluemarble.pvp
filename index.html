@@ -1,0 +1,1462 @@
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>부루마블 온라인 & AI - 역사국가 에디션</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: "Noto Sans KR", "Inter", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 18% 12%, #193832 0%, #0d1a18 55%, #070d0c 100%);
+      color: #f1f5f9;
+      user-select: none;
+    }
+
+    .app-shell {
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 시작 로비 오버레이: 비활성 시 display:none + pointer-events:none으로 클릭 차단 완전 해제 */
+    .lobby-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      pointer-events: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at 50% 22%, rgba(250, 204, 21, 0.14), rgba(7, 13, 12, 0.94) 65%);
+    }
+    .lobby-overlay.is-open {
+      display: flex;
+      pointer-events: auto;
+    }
+
+    .lobby-card {
+      width: 100%;
+      max-width: 490px;
+      background: rgba(15, 23, 42, 0.97);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+    }
+
+    .topbar {
+      height: 44px;
+      flex-shrink: 0;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(6, 12, 11, 0.92);
+      border-bottom: 1px solid rgba(250, 204, 21, 0.28);
+    }
+
+    .main-area {
+      flex: 1;
+      min-height: 0;
+      padding: 8px;
+      display: flex;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .board-stage {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+      grid-template-rows: repeat(11, minmax(0, 1fr));
+      aspect-ratio: 1 / 1;
+      height: 100%;
+      max-height: 100%;
+      max-width: 100%;
+      background: #081210;
+      border: 2px solid rgba(250, 204, 21, 0.65);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.68);
+    }
+
+    .board-center {
+      grid-column: 2 / 11;
+      grid-row: 2 / 11;
+      background: radial-gradient(circle at 50% 42%, #1d3b34 0%, #0f1f1b 72%, #08110f 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .tile {
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(13, 25, 22, 0.96);
+      padding: clamp(1px, 0.22vw, 3px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      min-width: 0;
+      min-height: 0;
+    }
+    .tile:hover { border-color: #facc15; z-index: 6; }
+    .tile-corner { background: linear-gradient(135deg, #42330c, #141e1b); border-color: rgba(250, 204, 21, 0.72); }
+    .tile-key { background: linear-gradient(180deg, rgba(161, 98, 7, 0.48), rgba(15, 23, 21, 0.96)); }
+    .tile-history { background: linear-gradient(180deg, rgba(153, 27, 27, 0.48), rgba(15, 23, 21, 0.96)); }
+    .tile-special { background: linear-gradient(180deg, rgba(30, 58, 138, 0.45), rgba(15, 23, 21, 0.96)); }
+    .tile-step { box-shadow: inset 0 0 0 2px #38bdf8, 0 0 12px rgba(56, 189, 248, 0.5); z-index: 8; }
+    .tile-selectable { box-shadow: inset 0 0 0 2px #facc15, 0 0 10px rgba(250, 204, 21, 0.45); animation: pulseGold 1s ease-in-out infinite alternate; }
+    @keyframes pulseGold {
+      from { background: rgba(250, 204, 21, 0.12); }
+      to { background: rgba(250, 204, 21, 0.28); }
+    }
+
+    .tile-top { display: flex; align-items: center; justify-content: space-between; gap: 1px; min-height: 9px; flex-shrink: 0; }
+    .tile-id { font-size: clamp(6px, 0.5vw, 7.5px); color: #94a3b8; font-weight: 800; line-height: 1; }
+    .owner-badge {
+      font-size: clamp(5.8px, 0.46vw, 7px);
+      font-weight: 900;
+      color: #090d16;
+      padding: 0 2.5px;
+      border-radius: 3px;
+      line-height: 1.2;
+      white-space: nowrap;
+      max-width: 76%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tile-name {
+      font-size: clamp(6px, min(0.7vw, 1.02vh), 10px);
+      font-weight: 800;
+      color: #f8fafc;
+      text-align: center;
+      line-height: 1.08;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin: auto 0;
+      max-width: 100%;
+    }
+    .tile-sub {
+      font-size: clamp(5.5px, min(0.54vw, 0.8vh), 7.8px);
+      color: #fde68a;
+      text-align: center;
+      line-height: 1.05;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+    .tile-tokens { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px; min-height: 9px; flex-shrink: 0; }
+    .token {
+      width: 11px; height: 11px; border-radius: 999px; border: 1.5px solid #fff; color: #fff;
+      font-size: 7px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 3D 입체 점(pip) 주사위 */
+    .die {
+      width: 50px; height: 50px; border-radius: 11px;
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 55%, #cbd5e1 100%);
+      display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+      padding: 7px; gap: 2px; border: 1px solid rgba(15, 23, 42, 0.18);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.48), inset 0 2px 2px rgba(255, 255, 255, 0.92), inset 0 -3px 5px rgba(15, 23, 42, 0.22);
+      transform-style: preserve-3d;
+    }
+    .pip { width: 8px; height: 8px; border-radius: 999px; background: radial-gradient(circle at 30% 30%, #334155, #0f172a); justify-self: center; align-self: center; }
+    .die.is-one .pip { width: 12px; height: 12px; background: radial-gradient(circle at 30% 30%, #f87171, #dc2626); }
+    @keyframes diceRoll {
+      0% { transform: translateY(0) rotate(0deg) scale(1); }
+      20% { transform: translateY(-12px) rotate(-20deg) scale(1.07); }
+      45% { transform: translateY(3px) rotate(16deg) scale(0.95); }
+      72% { transform: translateY(-6px) rotate(-10deg) scale(1.03); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); }
+    }
+    .die.rolling { animation: diceRoll 0.55s cubic-bezier(0.25, 0.85, 0.35, 1); }
+
+    /* 황금열쇠 3D 카드 뒤집기 */
+    .gk-stage { perspective: 900px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0 2px; }
+    .gk-card { width: 256px; height: 162px; position: relative; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(0.2, 0.85, 0.25, 1.05); cursor: pointer; }
+    .gk-card.shaking { animation: gkShake 0.42s ease-in-out infinite; }
+    .gk-card.flipped { transform: rotateY(180deg); }
+    @keyframes gkShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-2.5deg) scale(1.02); }
+      75% { transform: rotate(2.5deg) scale(1.02); }
+    }
+    .gk-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55); }
+    .gk-back { background: repeating-linear-gradient(45deg, rgba(250, 204, 21, 0.14) 0 8px, transparent 8px 16px), linear-gradient(135deg, #78350f, #b45309 45%, #f59e0b 100%); border: 2px solid #fde047; color: #fef08a; }
+    .gk-front { transform: rotateY(180deg); background: linear-gradient(160deg, #1e293b 0%, #0f172a 70%, #020617 100%); border: 2px solid #facc15; color: #f8fafc; gap: 6px; box-shadow: 0 0 24px rgba(250, 204, 21, 0.35); }
+
+    .sidebar { width: 324px; flex-shrink: 0; height: 100%; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+    .panel { background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; padding: 9px; display: flex; flex-direction: column; gap: 6px; }
+    .scroll-box { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.4) transparent; }
+    .scroll-box::-webkit-scrollbar { width: 5px; }
+    .scroll-box::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.38); border-radius: 999px; }
+
+    /* 비차단 모달 */
+    .modal-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.72); display: none; pointer-events: none; align-items: center; justify-content: center; padding: 14px; }
+    .modal-overlay.is-open { display: flex; pointer-events: auto; }
+    .modal-card { width: 100%; max-width: 460px; max-height: 86dvh; overflow-y: auto; background: #0f172a; border: 1px solid rgba(250, 204, 21, 0.5); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.75); }
+
+    .toast { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 120; background: rgba(2, 6, 23, 0.96); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.55); padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; pointer-events: none; }
+    .hidden { display: none !important; }
+    button { transition: transform 0.08s ease, opacity 0.15s ease; }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 시작 로비 오버레이 -->
+    <section id="lobbyOverlay" class="lobby-overlay is-open" aria-label="시작 로비">
+      <div class="lobby-card">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-black tracking-widest text-amber-400">BLUE MARBLE · 40 TILES</div>
+            <h1 class="text-xl font-black text-white mt-0.5">부루마블 역사국가 에디션</h1>
+            <p class="text-xs text-slate-300 mt-1">모드를 선택해 바로 시작하거나 방 코드로 PvP에 입장하세요.</p>
+          </div>
+          <button type="button" id="lobbyFbBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/15 text-[11px] font-bold whitespace-nowrap">
+            Firebase 설정
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 mb-1">닉네임</label>
+            <input id="lobbyNameInput" type="text" value="플레이어1" maxlength="10" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 mb-1">PvP 동기화</label>
+            <select id="lobbySyncSelect" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs font-bold">
+              <option value="firebase" selected>Firebase Realtime DB (내장)</option>
+              <option value="bc">BroadcastChannel (로컬 탭)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="startAi2Btn" class="py-3 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs text-left">
+            <div>🤖 AI 1v1 대전</div>
+            <div class="text-[10px] font-bold opacity-80 mt-0.5">초기자금 586만 원</div>
+          </button>
+          <button type="button" id="startAi4Btn" class="py-3 px-3 rounded-xl bg-orange-400 hover:bg-orange-300 text-slate-950 font-black text-xs text-left">
+            <div>🤖 AI 4인 대전</div>
+            <div class="text-[10px] font-bold opacity-80 mt-0.5">초기자금 293만 원</div>
+          </button>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-white/10 space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-bold text-sky-300">
+            <span>방 코드 PvP (2~4인)</span>
+            <span class="text-[10px] text-slate-400">이탈 시 자동 꼴찌 정산</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <select id="lobbyMaxPlayers" class="px-2 py-2 rounded-lg bg-slate-900 border border-white/15 text-xs font-bold">
+              <option value="2">2인</option>
+              <option value="3">3인</option>
+              <option value="4" selected>4인</option>
+            </select>
+            <input id="lobbyRoomCode" type="text" maxlength="6" placeholder="방코드" class="px-2 py-2 rounded-lg bg-slate-900 border border-white/15 text-xs font-mono uppercase" />
+            <button type="button" id="lobbyCreateBtn" class="px-2 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black">방 생성</button>
+            <button type="button" id="lobbyJoinBtn" class="px-2 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-black">참가</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 상단 바 -->
+    <header class="topbar">
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" id="backLobbyBtn" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 border border-white/15 whitespace-nowrap">로비</button>
+        <span class="font-black text-sm text-amber-300 whitespace-nowrap">🌐 부루마블 · 역사국가 에디션</span>
+        <span id="syncBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/35 whitespace-nowrap">오프라인/AI</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="openGuideBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 border border-white/15">가격표·규칙</button>
+        <button type="button" id="openFbBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 border border-white/15">Firebase 설정</button>
+        <button type="button" id="resetMatchBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-400/35">새 게임</button>
+      </div>
+    </header>
+
+    <!-- 메인 100vh 레이아웃 -->
+    <main class="main-area">
+      <section class="board-stage">
+        <div id="boardGrid" class="board-grid">
+          <div id="boardCenter" class="board-center">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div>
+                <div class="text-[10px] font-extrabold text-amber-400 tracking-wider">BLUE MARBLE</div>
+                <div id="turnLabel" class="font-black text-sm">1턴 · AI 대전</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-slate-400">사회복지기금</div>
+                <div id="welfareLabel" class="font-black text-sm text-emerald-300">0만 원</div>
+              </div>
+            </div>
+
+            <div class="my-auto flex flex-col items-center gap-2.5 text-center">
+              <div id="turnBanner" class="px-3 py-1 rounded-full bg-slate-950/80 border border-amber-400/45 text-amber-300 text-xs font-black">게임 준비 중</div>
+              <div class="flex items-center gap-3">
+                <div id="die1" class="die" aria-label="주사위 1"></div>
+                <div id="die2" class="die" aria-label="주사위 2"></div>
+              </div>
+              <div id="centerPrompt" class="text-xs text-slate-200 font-medium">주사위를 굴려 이동하세요. (더블 시 한 번 더!)</div>
+            </div>
+
+            <div class="bg-slate-950/75 border border-white/10 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+              <span id="tileInspect" class="truncate text-slate-200">칸을 클릭하면 가격·통행료 정보가 표시됩니다.</span>
+              <span id="roomChip" class="text-sky-300 font-extrabold whitespace-nowrap">AI 4인</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="panel">
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="modeSelect" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-white/15 text-[11px] font-bold">
+              <option value="ai4" selected>오프라인/AI (4인·293만)</option>
+              <option value="ai2">오프라인/AI (1v1·586만)</option>
+              <option value="bc">BroadcastChannel PvP</option>
+              <option value="firebase">Firebase RTDB PvP</option>
+            </select>
+            <input id="playerNameInput" type="text" value="플레이어1" maxlength="10" placeholder="닉네임" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-white/15 text-[11px] font-bold" />
+          </div>
+
+          <div id="roomControls" class="hidden grid-cols-4 gap-1.5">
+            <select id="maxPlayersSelect" class="col-span-1 px-1.5 py-1.5 rounded-lg bg-slate-950 border border-white/15 text-[11px] font-bold">
+              <option value="2">2인</option>
+              <option value="3">3인</option>
+              <option value="4" selected>4인</option>
+            </select>
+            <input id="roomCodeInput" type="text" maxlength="6" placeholder="방코드" class="col-span-1 px-2 py-1.5 rounded-lg bg-slate-950 border border-white/15 text-[11px] font-mono uppercase" />
+            <button type="button" id="createRoomBtn" class="px-2 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-[11px] font-black">생성</button>
+            <button type="button" id="joinRoomBtn" class="px-2 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-[11px] font-black">참가</button>
+          </div>
+
+          <div id="roomActiveBar" class="hidden flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-sky-950/50 border border-sky-400/30 text-[11px]">
+            <span class="font-bold text-sky-300">방 <code id="roomCodeText" class="font-black tracking-widest">------</code> · rev <span id="revText">0</span></span>
+            <div class="flex gap-1">
+              <button type="button" id="copyRoomBtn" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold">복사</button>
+              <button type="button" id="startPvpBtn" class="px-1.5 py-0.5 rounded bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-[10px] font-black">시작</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" id="rollBtn" class="col-span-2 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm shadow-lg">
+              🎲 주사위 굴리기
+            </button>
+            <button type="button" id="escapeBtn" class="hidden col-span-2 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-[11px] font-black">
+              📻 무인도 탈출권 사용
+            </button>
+          </div>
+        </div>
+
+        <div class="panel" style="max-height: 35%;">
+          <div class="flex items-center justify-between text-xs font-black">
+            <span>플레이어 현황</span>
+            <span class="text-[10px] font-semibold text-slate-400">자동 턴 전환</span>
+          </div>
+          <div id="playersList" class="scroll-box flex flex-col gap-1.5 pr-1"></div>
+        </div>
+
+        <div class="panel flex-1 min-h-0 overflow-hidden">
+          <div class="text-xs font-black">진행 로그</div>
+          <div id="logBox" class="scroll-box flex-1 flex flex-col gap-1 pr-1 text-[11px] text-slate-300"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 액션 / 황금열쇠 / 최종순위 모달 -->
+  <div id="actionModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="modalTitle" class="text-base font-black text-amber-300">알림</h3>
+        <button type="button" id="closeActionModalBtn" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕</button>
+      </div>
+      <div id="modalBody" class="text-sm text-slate-200 leading-relaxed"></div>
+      <div id="modalFooter" class="flex flex-wrap justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- 가격표·규칙 모달 -->
+  <div id="guideModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 660px;">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-base font-black text-amber-300">40칸 가격표 & 핵심 규칙</h3>
+        <button type="button" id="closeGuideBtn" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕</button>
+      </div>
+      <div class="text-xs text-slate-200 space-y-1.5">
+        <p><strong>초기 자금:</strong> 2인 586만 원 / 4인 293만 원 · <strong>출발 월급:</strong> 20만 원 · <strong>자동 턴 전환:</strong> 수동 턴 넘기기 없음(더블 시 1회 추가).</p>
+        <p><strong>건설 불가:</strong> 역사국가(청나라·오스만제국·유고슬라비아·나치독일·프로이센·대일본제국·소련), 제주도, 독도, 서울.</p>
+        <p><strong>이탈 순위:</strong> Firebase <code>onDisconnect()</code> 감지 또는 시뮬레이션 시 즉시 종료. 남은 인원은 현금(동액 시 총자산) 순, 이탈자는 자동 꼴찌.</p>
+        <div id="guideList" class="grid grid-cols-2 gap-1.5 pt-2 text-[11px]"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Realtime Database Config 모달 (이탈 시뮬레이션은 여기에만 숨김) -->
+  <div id="fbModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-base font-black text-amber-300">Firebase Realtime Database 설정</h3>
+        <button type="button" id="closeFbBtn" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕</button>
+      </div>
+      <div class="text-xs text-slate-300 space-y-2">
+        <p>내장된 기본 설정이 적용되어 있으며, 변경 시 <code>localStorage</code>에 저장됩니다.</p>
+        <input id="fbApiKey" type="text" placeholder="apiKey" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-white/20 text-xs text-white" />
+        <input id="fbAuthDomain" type="text" placeholder="authDomain (예: xxx.firebaseapp.com)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-white/20 text-xs text-white" />
+        <input id="fbDatabaseURL" type="url" placeholder="databaseURL (https://xxx-default-rtdb.firebaseio.com)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-white/20 text-xs text-white" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="fbProjectId" type="text" placeholder="projectId" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-white/20 text-xs text-white" />
+          <input id="fbAppId" type="text" placeholder="appId" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-white/20 text-xs text-white" />
+        </div>
+        <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-bold text-amber-200">개발자/테스트 · 이탈 시뮬레이션</div>
+            <div class="text-[10px] text-slate-400">현재 턴 플레이어 연결 끊김(자동 꼴찌 정산) 발생</div>
+          </div>
+          <button type="button" id="disconnectSimBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40 text-[11px] font-extrabold whitespace-nowrap">
+            이탈 시뮬레이션
+          </button>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="clearFbBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">기본값 복원</button>
+        <button type="button" id="saveFbBtn" class="px-3 py-1.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-black">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module">
+    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import { getDatabase, ref, set, get, onValue, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
+
+    const DEFAULT_FB_CONFIG = {
+      apiKey: "AIzaSyBlM29Jn18jb-MpVUjzMXu5ZZy0SAmqjSY",
+      authDomain: "bluemarble-pvp.firebaseapp.com",
+      databaseURL: "https://bluemarble-pvp-default-rtdb.firebaseio.com",
+      projectId: "bluemarble-pvp",
+      storageBucket: "bluemarble-pvp.firebasestorage.app",
+      messagingSenderId: "1082384926371",
+      appId: "1:1082384926371:web:58de3822be7b476adc2116",
+      measurementId: "G-ZMQ2QJ4DEP"
+    };
+
+    const TILES = [
+      { id: 0, name: "출발!", type: "start", salary: 20, desc: "경유/도착 월급 20만 원" },
+      { id: 1, name: "북한", price: 5, build: 5, rents: [0.2, 1, 3, 9, 25] },
+      { id: 2, name: "황금열쇠", type: "key", desc: "황금열쇠 3D 카드 뽑기" },
+      { id: 3, name: "청나라", history: true, noBuild: true, price: 20, toll: 30 },
+      { id: 4, name: "마닐라", price: 8, build: 5, rents: [0.4, 2, 6, 18, 45] },
+      { id: 5, name: "제주도", noBuild: true, price: 20, toll: 30 },
+      { id: 6, name: "멕시코시티", price: 10, build: 5, rents: [0.6, 3, 9, 27, 55] },
+      { id: 7, name: "황금열쇠", type: "key", desc: "황금열쇠 3D 카드 뽑기" },
+      { id: 8, name: "카이로", price: 10, build: 5, rents: [0.6, 3, 9, 27, 55] },
+      { id: 9, name: "오스만제국", history: true, noBuild: true, price: 25, toll: 35 },
+      { id: 10, name: "무인도!", type: "island", desc: "3턴 휴식 (더블·탈출권 즉시 탈출)" },
+      { id: 11, name: "아테네", price: 14, build: 10, rents: [1, 5, 15, 45, 75] },
+      { id: 12, name: "황금열쇠", type: "key", desc: "황금열쇠 3D 카드 뽑기" },
+      { id: 13, name: "코펜하겐", price: 16, build: 10, rents: [1.2, 6, 18, 50, 90] },
+      { id: 14, name: "스톡홀름", price: 16, build: 10, rents: [1.2, 6, 18, 50, 90] },
+      { id: 15, name: "유고슬라비아", history: true, noBuild: true, price: 30, toll: 40 },
+      { id: 16, name: "오슬로", price: 18, build: 10, rents: [1.4, 7, 21, 55, 95] },
+      { id: 17, name: "헬싱키", price: 18, build: 10, rents: [1.4, 7, 21, 55, 95] },
+      { id: 18, name: "황금열쇠", type: "key", desc: "황금열쇠 3D 카드 뽑기" },
+      { id: 19, name: "오타와", price: 20, build: 10, rents: [1.6, 8, 24, 60, 100] },
+      { id: 20, name: "사회복지기금 접수처!", type: "welfare_claim", desc: "적립된 사회복지기금 전액 수령" },
+      { id: 21, name: "부에노스아이레스", price: 22, build: 15, rents: [1.8, 9, 27, 70, 105] },
+      { id: 22, name: "황금열쇠", type: "key", desc: "황금열쇠 3D 카드 뽑기" },
+      { id: 23, name: "나치독일", history: true, noBuild: true, price: 40, toll: 60 },
+      { id: 24, name: "브라질리아", price: 24, build: 15, rents: [2, 10, 30, 75, 110] },
+      { id: 25, name: "독도", noBuild: true, price: 50, toll: 60 },
+      { id: 26, name: "마드리드", price: 26, build: 15, rents: [2.2, 11, 33, 80, 115] },
+      { id: 27, name: "리스본", price: 27, build: 15, rents: [2.2, 11, 33, 80, 115] },
+      { id: 28, name: "프로이센", history: true, noBuild: true, price: 40, toll: 70 },
+      { id: 29, name: "빈", price: 28, build: 15, rents: [2.4, 12, 36, 85, 120] },
+      { id: 30, name: "우주여행!", type: "space_travel", desc: "다음 턴 원하는 칸으로 즉시 이동" },
+      { id: 31, name: "파리", price: 30, build: 20, rents: [2.6, 13, 39, 90, 127] },
+      { id: 32, name: "대일본제국", history: true, noBuild: true, price: 45, toll: 40 },
+      { id: 33, name: "로마", price: 32, build: 20, rents: [2.8, 14, 42, 95, 140] },
+      { id: 34, name: "런던", price: 32, build: 20, rents: [2.8, 14, 42, 95, 140] },
+      { id: 35, name: "황금열쇠", type: "key", desc: "황금열쇠 3D 카드 뽑기" },
+      { id: 36, name: "소련", history: true, noBuild: true, price: 50, toll: 100 },
+      { id: 37, name: "뉴욕", price: 35, build: 20, rents: [3.5, 17, 51, 110, 150] },
+      { id: 38, name: "사회복지기금", type: "welfare_pay", desc: "사회복지기금 15만 원 납부" },
+      { id: 39, name: "서울", noBuild: true, price: 100, toll: 200 }
+    ];
+
+    const GOLDEN_KEYS = [
+      { id: 1, title: "관광여행(제주)", kind: "move_to", target: 5, text: "제주도로 이동합니다." },
+      { id: 2, title: "관광여행(독도)", kind: "move_to", target: 25, text: "독도로 이동합니다." },
+      { id: 3, title: "관광여행(서울)", kind: "move_to", target: 39, text: "서울로 이동합니다." },
+      { id: 4, title: "고속도로", kind: "move_start", text: "출발지로 이동하고 월급 20만 원 수령." },
+      { id: 5, title: "세계일주 초대권", kind: "lap_bonus", text: "한 바퀴 보너스! 35만 원 수령." },
+      { id: 6, title: "우주여행 초대권", kind: "move_to", target: 30, text: "우주여행!(30) 칸으로 이동." },
+      { id: 7, title: "항공여행", kind: "move_start", text: "출발점으로 이동하고 월급 20만 원 수령." },
+      { id: 8, title: "유람선 여행", kind: "move_to", target: 3, text: "청나라로 이동합니다." },
+      { id: 9, title: "사회복지기금 배당", kind: "move_welfare", text: "사회복지기금 접수처!(20)로 이동." },
+      { id: 10, title: "무인도 직행", kind: "go_island", text: "폭풍우를 만나 무인도!(10)로 직행." },
+      { id: 11, title: "이사 (뒤로 2칸)", kind: "move_rel", delta: -2, text: "뒤로 2칸 이동합니다." },
+      { id: 12, title: "이사 (뒤로 3칸)", kind: "move_rel", delta: -3, text: "뒤로 3칸 이동합니다." },
+      { id: 13, title: "반액대매출", kind: "fire_sale", text: "가장 비싼 소유지를 반값에 은행 매각." },
+      { id: 14, title: "노벨평화상 수상", kind: "gain", amount: 30, text: "상금 30만 원 수령." },
+      { id: 15, title: "복권 당첨", kind: "gain", amount: 20, text: "당첨금 20만 원 수령." },
+      { id: 16, title: "자동차 경주 우승", kind: "gain", amount: 10, text: "우승 상금 10만 원 수령." },
+      { id: 17, title: "장학금 혜택", kind: "gain", amount: 10, text: "장학금 10만 원 수령." },
+      { id: 18, title: "연금 혜택", kind: "gain", amount: 5, text: "연금 5만 원 수령." },
+      { id: 19, title: "생일축하", kind: "birthday", amount: 2, text: "다른 플레이어에게 각 2만 원씩 수령." },
+      { id: 20, title: "장기자랑 우승", kind: "gain", amount: 15, text: "상금 15만 원 수령." },
+      { id: 21, title: "정기종합소득세", kind: "tax", rates: { villa: 3, building: 10, hotel: 15 }, text: "호텔 15 / 빌딩 10 / 별장 3만 납부." },
+      { id: 22, title: "건물수리비 지불", kind: "tax", rates: { villa: 3, building: 6, hotel: 10 }, text: "호텔 10 / 빌딩 6 / 별장 3만 납부." },
+      { id: 23, title: "방범비", kind: "tax", rates: { villa: 1, building: 3, hotel: 5 }, text: "호텔 5 / 빌딩 3 / 별장 1만 납부." },
+      { id: 24, title: "해외유학", kind: "pay", amount: 10, text: "10만 원 납부." },
+      { id: 25, title: "병원비", kind: "pay", amount: 5, text: "5만 원 납부." },
+      { id: 26, title: "과속운전 벌금", kind: "pay", amount: 5, text: "5만 원 납부." },
+      { id: 27, title: "우대권 (1)", kind: "keep_pass", text: "통행료 1회 면제 카드 보관." },
+      { id: 28, title: "우대권 (2)", kind: "keep_pass", text: "통행료 1회 면제 카드 보관." },
+      { id: 29, title: "무인도 탈출권 (무전기)", kind: "keep_escape", text: "무인도 즉시 탈출 카드 보관." },
+      { id: 30, title: "무인도 탈출권 (여분)", kind: "keep_escape", text: "무인도 즉시 탈출 카드 보관." }
+    ];
+
+    const COLORS = ["#ef4444", "#3b82f6", "#10b981", "#a855f7"];
+    const PIP_MAP = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+    const FB_STORAGE_KEY = "bm_firebase_config_v1";
+
+    const clientId = "u_" + Math.random().toString(36).slice(2, 9);
+    let state = null;
+    let isBusy = false;
+    let selectingTravel = false;
+    let modalResolve = null;
+    let aiTimer = null;
+
+    let roomCode = null;
+    let transport = "offline";
+    let myPlayerId = 0;
+    let bc = null;
+    let fbApp = null;
+    let fbDb = null;
+    let fbUnsub = null;
+    let fbConfig = loadFbConfig();
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const fmt = (v) => (Number.isInteger(v) ? `${v}만` : `${Number(v).toFixed(1)}만`);
+
+    function loadFbConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(FB_STORAGE_KEY) || "null");
+        return { ...DEFAULT_FB_CONFIG, ...(saved && typeof saved === "object" ? saved : {}) };
+      } catch (_) {
+        return { ...DEFAULT_FB_CONFIG };
+      }
+    }
+    function saveFbConfig(cfg) {
+      fbConfig = { ...DEFAULT_FB_CONFIG, ...cfg };
+      localStorage.setItem(FB_STORAGE_KEY, JSON.stringify(fbConfig));
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2300);
+    }
+
+    function openLobby() {
+      clearTimeout(aiTimer);
+      stopSync();
+      closeActionModal();
+      isBusy = false;
+      selectingTravel = false;
+      document.getElementById("lobbyOverlay")?.classList.add("is-open");
+    }
+    function closeLobby() {
+      document.getElementById("lobbyOverlay")?.classList.remove("is-open");
+    }
+
+    function openModal(id) { document.getElementById(id)?.classList.add("is-open"); }
+    function closeModal(id) { document.getElementById(id)?.classList.remove("is-open"); }
+
+    function askModal(title, html, buttons) {
+      return new Promise((resolve) => {
+        modalResolve = resolve;
+        document.getElementById("modalTitle").textContent = title;
+        document.getElementById("modalBody").innerHTML = html;
+        const footer = document.getElementById("modalFooter");
+        footer.innerHTML = "";
+        buttons.forEach((b) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = b.cls || "px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold";
+          btn.textContent = b.label;
+          btn.addEventListener("click", () => {
+            closeModal("actionModal");
+            const r = modalResolve;
+            modalResolve = null;
+            r(b.value);
+          });
+          footer.appendChild(btn);
+        });
+        openModal("actionModal");
+      });
+    }
+
+    function closeActionModal() {
+      closeModal("actionModal");
+      if (modalResolve) {
+        const r = modalResolve;
+        modalResolve = null;
+        r(null);
+      }
+    }
+
+    function renderDie(el, value) {
+      if (!el) return;
+      const val = Math.max(1, Math.min(6, Number(value) || 1));
+      el.classList.toggle("is-one", val === 1);
+      const pips = PIP_MAP[val];
+      let html = "";
+      for (let i = 1; i <= 9; i++) html += pips.includes(i) ? `<span class="pip"></span>` : `<span></span>`;
+      el.innerHTML = html;
+    }
+
+    async function animateDiceRoll(final1, final2) {
+      const d1 = document.getElementById("die1");
+      const d2 = document.getElementById("die2");
+      d1.classList.remove("rolling"); d2.classList.remove("rolling");
+      void d1.offsetWidth;
+      d1.classList.add("rolling"); d2.classList.add("rolling");
+      const start = Date.now();
+      while (Date.now() - start < 550) {
+        renderDie(d1, 1 + Math.floor(Math.random() * 6));
+        renderDie(d2, 1 + Math.floor(Math.random() * 6));
+        await sleep(75);
+      }
+      renderDie(d1, final1); renderDie(d2, final2);
+      d1.classList.remove("rolling"); d2.classList.remove("rolling");
+    }
+
+    function showGoldenKeyFlip(card) {
+      return new Promise((resolve) => {
+        const icon = card.kind.startsWith("move") || card.kind === "go_island" || card.kind === "lap_bonus" || card.kind === "fire_sale" ? "✈️"
+          : card.kind === "gain" || card.kind === "birthday" ? "💰"
+          : card.kind === "tax" || card.kind === "pay" ? "🧾" : "🎫";
+        document.getElementById("modalTitle").textContent = "🔑 황금열쇠 뽑기!";
+        document.getElementById("modalBody").innerHTML = `
+          <div class="gk-stage">
+            <div id="gkCard" class="gk-card shaking" title="클릭해서 뒤집기">
+              <div class="gk-face gk-back">
+                <div style="font-size:40px;">🗝️</div>
+                <div class="text-sm font-black tracking-widest mt-1">GOLDEN KEY</div>
+                <div class="text-[11px] opacity-90 mt-1">카드를 눌러 공개하세요</div>
+              </div>
+              <div class="gk-face gk-front">
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-300/40">#${card.id}</span>
+                <div class="text-2xl leading-none">${icon}</div>
+                <div class="text-[15px] font-black text-amber-300">${card.title}</div>
+                <div class="text-xs text-slate-200 leading-snug">${card.text}</div>
+              </div>
+            </div>
+            <div id="gkHint" class="text-[11px] text-amber-200/90">0.9초 후 자동 공개</div>
+          </div>
+        `;
+        const footer = document.getElementById("modalFooter");
+        footer.innerHTML = "";
+        const okBtn = document.createElement("button");
+        okBtn.type = "button";
+        okBtn.className = "px-4 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black";
+        okBtn.textContent = "확인";
+        okBtn.disabled = true;
+        footer.appendChild(okBtn);
+
+        let flipped = false;
+        const cardEl = document.getElementById("gkCard");
+        const hintEl = document.getElementById("gkHint");
+        const reveal = () => {
+          if (flipped) return;
+          flipped = true;
+          clearTimeout(autoTimer);
+          cardEl?.classList.remove("shaking");
+          cardEl?.classList.add("flipped");
+          if (hintEl) hintEl.textContent = "공개 완료!";
+          okBtn.disabled = false;
+        };
+        const autoTimer = setTimeout(reveal, 900);
+        cardEl?.addEventListener("click", reveal);
+
+        modalResolve = resolve;
+        okBtn.addEventListener("click", () => {
+          clearTimeout(autoTimer);
+          closeModal("actionModal");
+          const r = modalResolve;
+          modalResolve = null;
+          r(true);
+        });
+        openModal("actionModal");
+      });
+    }
+
+    function normalizeMaps() {
+      if (!state) return;
+      if (!state.owners || typeof state.owners !== "object") state.owners = {};
+      if (!state.buildings || typeof state.buildings !== "object") state.buildings = {};
+      for (let i = 0; i < 40; i++) {
+        const k = String(i);
+        const o = state.owners[k];
+        state.owners[k] = (o === null || o === undefined || o === "") ? null : Number(o);
+        const b = state.buildings[k] || {};
+        state.buildings[k] = { villa: Boolean(b.villa), building: Boolean(b.building), hotel: Boolean(b.hotel) };
+      }
+    }
+    const getOwnerId = (id) => (normalizeMaps(), state.owners[String(id)]);
+    const getBld = (id) => (normalizeMaps(), state.buildings[String(id)]);
+    function setOwner(id, playerId) {
+      normalizeMaps();
+      const k = String(id);
+      if (playerId === null || playerId === undefined) {
+        state.owners[k] = null;
+        state.buildings[k] = { villa: false, building: false, hotel: false };
+      } else {
+        state.owners[k] = Number(playerId);
+      }
+    }
+
+    function calcTotalAssets(player) {
+      normalizeMaps();
+      let assets = Number(player.money) || 0;
+      for (let i = 0; i < 40; i++) {
+        if (state.owners[String(i)] === player.id) {
+          const t = TILES[i], b = state.buildings[String(i)];
+          assets += t.price || 0;
+          if (!t.noBuild && t.build) {
+            if (b.villa) assets += t.build;
+            if (b.building) assets += t.build * 2;
+            if (b.hotel) assets += t.build * 3;
+          }
+        }
+      }
+      return assets;
+    }
+
+    function gridPos(id) {
+      if (id <= 10) return { r: 11, c: 11 - id };
+      if (id <= 20) return { r: 11 - (id - 10), c: 1 };
+      if (id <= 30) return { r: 1, c: 1 + (id - 20) };
+      return { r: 1 + (id - 30), c: 11 };
+    }
+
+    function renderBoard(stepHighlight = null) {
+      const grid = document.getElementById("boardGrid");
+      const center = document.getElementById("boardCenter");
+      grid.querySelectorAll(".tile").forEach((el) => el.remove());
+
+      TILES.forEach((tile) => {
+        const { r, c } = gridPos(tile.id);
+        const el = document.createElement("div");
+        el.className = "tile";
+        el.dataset.tileId = String(tile.id);
+        el.style.gridRow = r; el.style.gridColumn = c;
+        if ([0, 10, 20, 30].includes(tile.id)) el.classList.add("tile-corner");
+        else if (tile.type === "key") el.classList.add("tile-key");
+        else if (tile.history) el.classList.add("tile-history");
+        else if (tile.type) el.classList.add("tile-special");
+        if (stepHighlight === tile.id) el.classList.add("tile-step");
+        if (selectingTravel && tile.id !== 30) el.classList.add("tile-selectable");
+
+        const ownerId = state ? getOwnerId(tile.id) : null;
+        const owner = (ownerId !== null && state.players[ownerId]) ? state.players[ownerId] : null;
+        if (owner) { el.style.borderColor = owner.color; el.style.boxShadow = `inset 0 0 0 2px ${owner.color}`; }
+
+        const b = state ? getBld(tile.id) : null;
+        const bIcons = b ? `${b.villa ? "🏠" : ""}${b.building ? "🏢" : ""}${b.hotel ? "🏨" : ""}` : "";
+        const ownerTag = owner ? `<span class="owner-badge" style="background:${owner.color}">${owner.shortTag || owner.name.slice(0, 3)}</span>` : "";
+        const sub = owner ? (bIcons || "소유됨") : (tile.price ? `${tile.price}만` : (tile.type === "key" ? "🔑" : ""));
+
+        el.innerHTML = `<div class="tile-top"><span class="tile-id">${tile.id}</span>${ownerTag}</div><div class="tile-name">${tile.name}</div><div class="tile-sub">${sub}</div><div class="tile-tokens" id="tok_${tile.id}"></div>`;
+        grid.insertBefore(el, center);
+      });
+
+      if (state) {
+        state.players.forEach((p, idx) => {
+          if (p.bankrupt) return;
+          const box = document.getElementById(`tok_${p.pos}`);
+          if (!box) return;
+          const tok = document.createElement("span");
+          tok.className = "token"; tok.style.background = p.color; tok.textContent = String(idx + 1);
+          box.appendChild(tok);
+        });
+      }
+    }
+
+    function stopSync() {
+      if (bc) { bc.close(); bc = null; }
+      if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+    }
+
+    async function initFirebase() {
+      if (!fbConfig?.databaseURL) return null;
+      if (!fbDb) {
+        if (fbApp) { try { await deleteApp(fbApp); } catch (_) {} }
+        fbApp = initializeApp({
+          apiKey: fbConfig.apiKey || DEFAULT_FB_CONFIG.apiKey,
+          authDomain: fbConfig.authDomain || DEFAULT_FB_CONFIG.authDomain,
+          databaseURL: fbConfig.databaseURL.replace(/\/+$/, ""),
+          projectId: fbConfig.projectId || DEFAULT_FB_CONFIG.projectId,
+          appId: fbConfig.appId || DEFAULT_FB_CONFIG.appId
+        }, "bm_rtdb_" + Date.now());
+        fbDb = getDatabase(fbApp);
+      }
+      return fbDb;
+    }
+
+    async function bindDisconnect(code, playerId) {
+      const db = await initFirebase();
+      if (!db || !code) return;
+      try {
+        const roomRef = ref(db, `rooms/${code}`);
+        const presRef = ref(db, `rooms/${code}/presence/${playerId}`);
+        await set(presRef, { online: true, clientId, updatedAt: Date.now() });
+        onDisconnect(presRef).set({ online: false, clientId, disconnectedAt: Date.now() });
+        onDisconnect(roomRef).update({
+          phase: "finished_by_disconnect",
+          disconnectedPlayerId: playerId,
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        console.warn("onDisconnect bind error:", err);
+      }
+    }
+
+    async function startTransport(code) {
+      stopSync();
+      if (transport === "bc" && "BroadcastChannel" in window) {
+        bc = new BroadcastChannel("bm_room_" + code);
+        bc.onmessage = (ev) => {
+          const incoming = ev.data?.state;
+          if (!incoming || isBusy) return;
+          if (state && (incoming.revision || 0) < (state.revision || 0)) return;
+          state = incoming;
+          normalizeMaps();
+          if (state.phase === "finished_by_disconnect" && state.disconnectedPlayerId !== undefined) {
+            showDisconnectRankings(state.disconnectedPlayerId, "상대 연결 끊김");
+          } else {
+            syncUI();
+          }
+        };
+      } else if (transport === "firebase") {
+        const db = await initFirebase();
+        if (!db) return;
+        const roomRef = ref(db, `rooms/${code}`);
+        fbUnsub = onValue(roomRef, (snap) => {
+          if (!snap.exists() || isBusy) return;
+          const incoming = snap.val();
+          if (state && (incoming.revision || 0) < (state.revision || 0)) return;
+          state = incoming;
+          normalizeMaps();
+          if (state.phase === "finished_by_disconnect" && state.disconnectedPlayerId !== undefined) {
+            showDisconnectRankings(state.disconnectedPlayerId, "Firebase 연결 끊김");
+          } else {
+            syncUI();
+          }
+        });
+      }
+    }
+
+    async function pushState() {
+      if (!state) return;
+      state.revision = (state.revision || 0) + 1;
+      state.updatedAt = Date.now();
+      normalizeMaps();
+      syncUI();
+      if (transport === "bc" && bc) {
+        bc.postMessage({ state });
+      } else if (transport === "firebase" && roomCode) {
+        const db = await initFirebase();
+        if (db) {
+          try {
+            await runTransaction(ref(db, `rooms/${roomCode}`), (cur) => {
+              if (!cur) return state;
+              if ((cur.revision || 0) > state.revision) return cur;
+              return state;
+            });
+          } catch (err) {
+            console.warn("RTDB push error:", err);
+          }
+        }
+      }
+    }
+
+    function calcRankings(players, disconnectedId) {
+      const alive = players.filter((p) => p.id !== disconnectedId).sort((a, b) => (b.money - a.money) || (calcTotalAssets(b) - calcTotalAssets(a)));
+      const left = players.filter((p) => p.id === disconnectedId);
+      return [...alive, ...left].map((p, i) => ({
+        rank: i + 1, name: p.name, color: p.color, money: p.money, assets: calcTotalAssets(p), disconnected: p.id === disconnectedId
+      }));
+    }
+
+    async function showDisconnectRankings(disconnectedId, reason) {
+      if (!state || state._rankingShown) return;
+      state._rankingShown = true;
+      state.phase = "finished";
+      clearTimeout(aiTimer);
+      syncUI();
+
+      const rows = calcRankings(state.players, disconnectedId).map((r) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border ${r.disconnected ? "bg-rose-950/50 border-rose-500/50" : "bg-slate-800/80 border-white/10"}">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-black text-sm ${r.disconnected ? "text-rose-400" : r.rank === 1 ? "text-amber-300" : "text-slate-200"}">${r.rank}위</span>
+            <span class="token" style="background:${r.color}; width:14px; height:14px;"></span>
+            <span class="font-bold truncate">${r.name}</span>
+            ${r.disconnected ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-300">자동 꼴찌</span>` : ""}
+          </div>
+          <div class="text-right text-[11px] whitespace-nowrap">
+            <div class="font-black text-amber-300">현금 ${fmt(r.money)}원</div>
+            <div class="text-slate-400">총자산 ${fmt(r.assets)}원</div>
+          </div>
+        </div>
+      `).join("");
+
+      const res = await askModal(
+        "🏁 연결 끊김 · 최종 순위",
+        `<p class="text-xs text-slate-300 mb-2">${reason}로 즉시 종료되었습니다. 남은 인원은 현금(동액 시 총자산) 순, 이탈자는 자동 꼴찌입니다.</p><div class="space-y-1.5">${rows}</div>`,
+        [{ label: "새 게임", value: "restart", cls: "px-4 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black" }]
+      );
+      if (res === "restart") startOfflineGame();
+    }
+
+    async function triggerDisconnectEnd(playerId, reason) {
+      if (!state || state.phase === "finished") return;
+      state.phase = "finished_by_disconnect";
+      state.disconnectedPlayerId = playerId;
+      state.logs.push(`⚡ ${state.players[playerId]?.name || "플레이어"} ${reason} — 즉시 종료`);
+      await pushState();
+      await showDisconnectRankings(playerId, reason);
+    }
+
+    function makePlayers(configs) {
+      const startMoney = configs.length === 2 ? 586 : 293;
+      return configs.map((c, idx) => ({
+        id: idx, clientId: c.clientId || null, name: c.name, shortTag: c.isAI ? `AI${idx}` : `P${idx + 1}`,
+        isAI: Boolean(c.isAI), color: COLORS[idx % COLORS.length], pos: 0, money: startMoney,
+        laps: 0, islandTurns: 0, pendingTravel: false, doubles: 0, bankrupt: false, passCards: 0, escapeCards: 0
+      }));
+    }
+
+    function startOfflineGame(forcedMode = null) {
+      clearTimeout(aiTimer);
+      stopSync();
+      closeActionModal();
+      isBusy = false; selectingTravel = false; roomCode = null;
+      const modeSelect = document.getElementById("modeSelect");
+      const mode = forcedMode || modeSelect.value;
+      modeSelect.value = mode;
+      transport = mode === "bc" ? "bc" : mode === "firebase" ? "firebase" : "offline";
+      const name = (document.getElementById("playerNameInput").value || "플레이어1").trim();
+      const botCount = mode === "ai2" ? 1 : 3;
+      const configs = [{ name, isAI: false, clientId }];
+      for (let i = 1; i <= botCount; i++) configs.push({ name: `AI${i}`, isAI: true });
+
+      myPlayerId = 0;
+      document.getElementById("roomActiveBar").classList.add("hidden");
+      document.getElementById("roomChip").textContent = mode === "ai2" ? "AI 1v1" : mode === "ai4" ? "AI 4인" : transport.toUpperCase();
+      document.getElementById("syncBadge").textContent = transport === "firebase" ? "Firebase RTDB" : transport === "bc" ? "BroadcastChannel" : "오프라인/AI";
+
+      state = {
+        mode: "AI", started: true, phase: "playing", revision: 1, turnCount: 1, turnIndex: 0,
+        welfare: 0, dice: [1, 1], players: makePlayers(configs), owners: {}, buildings: {},
+        logs: [`게임 시작 (${configs.length}인 · 초기자금 ${configs.length === 2 ? 586 : 293}만 원)`]
+      };
+      normalizeMaps();
+      closeLobby();
+      syncUI();
+    }
+
+    function genCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    }
+
+    async function createRoom() {
+      const mode = document.getElementById("modeSelect").value;
+      transport = mode === "firebase" ? "firebase" : "bc";
+      if (transport === "firebase" && !fbConfig?.databaseURL) { openModal("fbModal"); toast("Firebase databaseURL을 입력하세요."); return; }
+
+      roomCode = genCode();
+      myPlayerId = 0;
+      const maxPlayers = Number(document.getElementById("maxPlayersSelect").value || 4);
+      const name = (document.getElementById("playerNameInput").value || "방장").trim();
+
+      state = {
+        mode: "PVP", roomCode, maxPlayers, hostClientId: clientId, started: false, phase: "lobby",
+        revision: 1, turnCount: 1, turnIndex: 0, welfare: 0, dice: [1, 1],
+        players: makePlayers([{ name, isAI: false, clientId }]), owners: {}, buildings: {},
+        logs: [`방 [${roomCode}] 생성 (최대 ${maxPlayers}인)`]
+      };
+      normalizeMaps();
+      await startTransport(roomCode);
+      if (transport === "firebase") await bindDisconnect(roomCode, 0);
+      await pushState();
+
+      document.getElementById("roomActiveBar").classList.remove("hidden");
+      document.getElementById("roomCodeText").textContent = roomCode;
+      document.getElementById("startPvpBtn").classList.remove("hidden");
+      document.getElementById("roomChip").textContent = `방 ${roomCode}`;
+      closeLobby();
+      toast(`방 [${roomCode}] 생성!`);
+    }
+
+    async function joinRoom() {
+      const mode = document.getElementById("modeSelect").value;
+      transport = mode === "firebase" ? "firebase" : "bc";
+      const code = (document.getElementById("roomCodeInput").value || "").trim().toUpperCase();
+      const name = (document.getElementById("playerNameInput").value || "참가자").trim();
+      if (code.length < 4) { toast("방 코드를 입력하세요."); return; }
+
+      roomCode = code;
+      await startTransport(code);
+
+      if (transport === "firebase") {
+        const db = await initFirebase();
+        if (!db) { openModal("fbModal"); return; }
+        const snap = await get(ref(db, `rooms/${code}`));
+        if (!snap.exists()) { toast("존재하지 않는 방입니다."); return; }
+        const room = snap.val();
+        if (!room.started && (room.players || []).length < (room.maxPlayers || 4)) {
+          const idx = room.players.length;
+          room.players.push({
+            id: idx, clientId, name, shortTag: `P${idx + 1}`, isAI: false, color: COLORS[idx % COLORS.length],
+            pos: 0, money: 293, laps: 0, islandTurns: 0, pendingTravel: false, doubles: 0, bankrupt: false, passCards: 0, escapeCards: 0
+          });
+          room.revision = (room.revision || 0) + 1;
+          room.logs = [...(room.logs || []), `${name} 입장`];
+          await set(ref(db, `rooms/${code}`), room);
+          myPlayerId = idx;
+          await bindDisconnect(code, idx);
+        }
+        state = room;
+        normalizeMaps();
+      } else {
+        toast("BroadcastChannel은 같은 브라우저 탭에서 방장 생성 후 동기화됩니다.");
+      }
+
+      document.getElementById("roomActiveBar").classList.remove("hidden");
+      document.getElementById("roomCodeText").textContent = code;
+      document.getElementById("startPvpBtn").classList.toggle("hidden", state?.hostClientId !== clientId);
+      document.getElementById("roomChip").textContent = `방 ${code}`;
+      closeLobby();
+      syncUI();
+    }
+
+    async function startPvp() {
+      if (!state || state.hostClientId !== clientId) return;
+      const startMoney = state.players.length === 2 ? 586 : 293;
+      state.players.forEach((p) => { p.money = startMoney; });
+      state.started = true;
+      state.phase = "playing";
+      state.logs.push(`PvP 시작! (${state.players.length}인 · ${startMoney}만 원)`);
+      document.getElementById("startPvpBtn").classList.add("hidden");
+      await pushState();
+    }
+
+    function canAct() {
+      if (!state || !state.started || state.phase !== "playing") return false;
+      const p = state.players[state.turnIndex];
+      if (!p || p.bankrupt) return false;
+      if (p.isAI) return state.mode === "AI";
+      if (transport !== "offline") return p.clientId === clientId;
+      return true;
+    }
+
+    function sendToIsland(p) { p.pos = 10; p.islandTurns = 3; p.doubles = 0; p.pendingTravel = false; }
+
+    function advanceTurn() {
+      const total = state.players.length;
+      let next = (state.turnIndex + 1) % total;
+      let guard = 0;
+      while (state.players[next].bankrupt && guard < total) { next = (next + 1) % total; guard++; }
+      if (next <= state.turnIndex) state.turnCount += 1;
+      state.turnIndex = next;
+    }
+
+    async function rollDice() {
+      if (isBusy || !canAct()) return;
+      const p = state.players[state.turnIndex];
+      if (p.pendingTravel) {
+        if (p.isAI) await doSpaceTravel(Math.floor(Math.random() * 40));
+        else { selectingTravel = true; renderBoard(); toast("이동할 칸을 클릭하세요!"); }
+        return;
+      }
+
+      isBusy = true;
+      syncUI();
+      try {
+        const d1 = 1 + Math.floor(Math.random() * 6);
+        const d2 = 1 + Math.floor(Math.random() * 6);
+        const isDouble = d1 === d2;
+        state.dice = [d1, d2];
+        await animateDiceRoll(d1, d2);
+        state.logs.push(`🎲 ${p.name} ${d1}+${d2}=${d1 + d2}${isDouble ? " (더블)" : ""}`);
+        await sleep(200);
+
+        if (p.islandTurns > 0) {
+          if (isDouble) {
+            p.islandTurns = 0; p.doubles = 0;
+            state.logs.push(`🎉 ${p.name} 더블 탈출!`);
+            await moveSteps(p, d1 + d2, true);
+            if (state.phase === "playing" && !p.bankrupt) advanceTurn();
+          } else {
+            p.islandTurns -= 1;
+            state.logs.push(`🏝️ ${p.name} 무인도 휴식 (${p.islandTurns}턴 남음)`);
+            advanceTurn();
+          }
+          return;
+        }
+
+        if (isDouble) {
+          p.doubles += 1;
+          if (p.doubles >= 3) { sendToIsland(p); advanceTurn(); return; }
+        } else {
+          p.doubles = 0;
+        }
+
+        await moveSteps(p, d1 + d2, true);
+        if (state.phase === "playing") {
+          if (isDouble && p.islandTurns === 0 && !p.bankrupt) toast("더블! 한 번 더!");
+          else advanceTurn();
+        }
+      } finally {
+        isBusy = false;
+        await pushState();
+      }
+    }
+
+    async function moveSteps(p, steps, allowSalary) {
+      const dir = steps >= 0 ? 1 : -1;
+      for (let i = 0; i < Math.abs(steps); i++) {
+        const next = (p.pos + dir + 40) % 40;
+        if (dir === 1 && allowSalary && next === 0) { p.money += 20; p.laps += 1; state.logs.push(`💰 ${p.name} 월급 +20만`); }
+        p.pos = next;
+        renderBoard(next);
+        await sleep(320);
+      }
+      renderBoard();
+      await resolveTile(p, p.pos);
+    }
+
+    async function resolveTile(p, id) {
+      const t = TILES[id];
+      if (id === 0) return;
+      if (t.type === "island") { sendToIsland(p); state.logs.push(`🏝️ ${p.name} 무인도 도착`); return; }
+      if (t.type === "welfare_pay") { p.money -= 15; state.welfare += 15; if (p.money < 0) await bankruptPlayer(p, null); return; }
+      if (t.type === "welfare_claim") { p.money += state.welfare; state.welfare = 0; return; }
+      if (t.type === "space_travel") { p.pendingTravel = true; return; }
+      if (t.type === "key") { await drawGoldenKey(p); return; }
+
+      const ownerId = getOwnerId(id);
+      if (ownerId === null) {
+        if (p.isAI) {
+          if (p.money >= t.price + 20) { p.money -= t.price; setOwner(id, p.id); state.logs.push(`👑 ${p.name} ${t.name} 매입`); }
+        } else {
+          const ok = await askModal(`${t.name} 매입`, `<p>땅값 <strong>${t.price}만</strong> · 현금 <strong>${fmt(p.money)}원</strong></p>`,
+            p.money >= t.price ? [{ label: "구매", value: true, cls: "px-4 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black" }, { label: "패스", value: false }] : [{ label: "부족", value: false }]);
+          if (ok) { p.money -= t.price; setOwner(id, p.id); state.logs.push(`👑 ${p.name} ${t.name} 매입`); }
+        }
+        return;
+      }
+
+      if (ownerId === p.id) {
+        if (t.noBuild) {
+          if (!p.isAI) await askModal(`${t.name} (내 땅)`, "<p class='text-xs'>건설 불가 지역입니다.</p>", [{ label: "확인", value: true, cls: "px-4 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black" }]);
+          return;
+        }
+        const b = getBld(id);
+        const opts = [];
+        if (!b.villa && p.money >= t.build) opts.push({ k: "villa", label: `별장 ${t.build}만`, cost: t.build });
+        if (!b.building && p.money >= t.build * 2) opts.push({ k: "building", label: `빌딩 ${t.build * 2}만`, cost: t.build * 2 });
+        if (!b.hotel && p.money >= t.build * 3) opts.push({ k: "hotel", label: `호텔 ${t.build * 3}만`, cost: t.build * 3 });
+        if (!opts.length) return;
+        if (p.isAI) {
+          const pick = opts[opts.length - 1];
+          if (p.money >= pick.cost + 25) { p.money -= pick.cost; state.buildings[String(id)][pick.k] = true; }
+        } else {
+          const pick = await askModal(`🏗️ ${t.name} 증축`, `<p class="text-xs">별장 ${b.villa ? "✅" : "⬜"} · 빌딩 ${b.building ? "✅" : "⬜"} · 호텔 ${b.hotel ? "✅" : "⬜"}</p>`,
+            [...opts.map((o) => ({ label: o.label, value: o, cls: "px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 text-xs font-black" })), { label: "취소", value: null }]);
+          if (pick) { p.money -= pick.cost; state.buildings[String(id)][pick.k] = true; }
+        }
+        return;
+      }
+
+      const owner = state.players[ownerId];
+      if (!owner || owner.bankrupt) return;
+      const b = getBld(id);
+      const level = (b.villa ? 1 : 0) + (b.building ? 1 : 0) + (b.hotel ? 1 : 0);
+      const toll = t.toll ? t.toll : (t.rents[Math.min(t.rents.length - 1, level + (b.hotel ? 1 : 0))] || t.rents[0]);
+      if (p.passCards > 0) {
+        if (p.isAI) { p.passCards -= 1; return; }
+        const usePass = await askModal("🎫 우대권", `<p>${owner.name} 소유 ${t.name} 통행료 ${fmt(toll)}원 면제?</p>`,
+          [{ label: "사용", value: true, cls: "px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 text-xs font-black" }, { label: "지불", value: false }]);
+        if (usePass) { p.passCards -= 1; return; }
+      }
+      if (p.money >= toll) {
+        p.money -= toll; owner.money += toll;
+        state.logs.push(`💸 ${p.name} → ${owner.name} 통행료 ${fmt(toll)}원 (${t.name})`);
+      } else {
+        owner.money += Math.max(0, p.money); p.money = 0;
+        await bankruptPlayer(p, owner);
+      }
+    }
+
+    async function doSpaceTravel(targetId) {
+      isBusy = true;
+      try {
+        const p = state.players[state.turnIndex];
+        p.pendingTravel = false;
+        if (targetId < p.pos && targetId !== 10) { p.money += 20; p.laps += 1; }
+        p.pos = targetId; renderBoard(targetId);
+        await resolveTile(p, targetId);
+        if (state.phase === "playing") advanceTurn();
+      } finally { isBusy = false; await pushState(); }
+    }
+
+    async function drawGoldenKey(p) {
+      const card = GOLDEN_KEYS[Math.floor(Math.random() * GOLDEN_KEYS.length)];
+      state.logs.push(`🔑 ${p.name} [${card.title}]`);
+      if (!p.isAI) await showGoldenKeyFlip(card);
+      switch (card.kind) {
+        case "move_to": if (card.target < p.pos && card.target !== 10) { p.money += 20; p.laps += 1; } p.pos = card.target; renderBoard(card.target); await resolveTile(p, card.target); break;
+        case "move_start": p.pos = 0; p.money += 20; p.laps += 1; renderBoard(0); break;
+        case "lap_bonus": p.money += 35; p.laps += 1; break;
+        case "move_welfare": if (20 < p.pos) { p.money += 20; p.laps += 1; } p.pos = 20; renderBoard(20); await resolveTile(p, 20); break;
+        case "go_island": sendToIsland(p); renderBoard(10); break;
+        case "move_rel": await moveSteps(p, card.delta, false); break;
+        case "fire_sale": {
+          const owned = Object.keys(state.owners).map(Number).filter((id) => state.owners[String(id)] === p.id).sort((a, b) => (TILES[b].price || 0) - (TILES[a].price || 0));
+          if (owned.length) { p.money += Math.floor((TILES[owned[0]].price || 10) * 0.5); setOwner(owned[0], null); }
+          break;
+        }
+        case "gain": p.money += card.amount; break;
+        case "birthday": state.players.forEach((o) => { if (!o.bankrupt && o.id !== p.id) { const g = Math.min(card.amount, o.money); o.money -= g; p.money += g; } }); break;
+        case "tax": {
+          let tax = 0;
+          Object.keys(state.owners).forEach((k) => { if (state.owners[k] === p.id) { const b = state.buildings[k] || {}; tax += (b.villa ? card.rates.villa : 0) + (b.building ? card.rates.building : 0) + (b.hotel ? card.rates.hotel : 0); } });
+          p.money -= tax; if (p.money < 0) await bankruptPlayer(p, null); break;
+        }
+        case "pay": p.money -= card.amount; if (p.money < 0) await bankruptPlayer(p, null); break;
+        case "keep_pass": p.passCards += 1; break;
+        case "keep_escape": p.escapeCards += 1; break;
+      }
+    }
+
+    async function bankruptPlayer(p, creditor) {
+      p.bankrupt = true;
+      Object.keys(state.owners).forEach((k) => { if (state.owners[k] === p.id) setOwner(Number(k), creditor && !creditor.bankrupt ? creditor.id : null); });
+      const alive = state.players.filter((x) => !x.bankrupt);
+      if (alive.length === 1) {
+        state.phase = "finished";
+        await askModal("🏆 우승", `<p><strong>${alive[0].name}</strong> 승리 (${fmt(alive[0].money)}원)</p>`, [{ label: "새 게임", value: true, cls: "px-4 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black" }]);
+        startOfflineGame();
+      }
+    }
+
+    async function useEscape() {
+      if (!state || isBusy || !canAct()) return;
+      const p = state.players[state.turnIndex];
+      if (p.islandTurns > 0 && p.escapeCards > 0) { p.escapeCards -= 1; p.islandTurns = 0; await pushState(); }
+    }
+
+    function syncUI() {
+      if (!state) return;
+      normalizeMaps();
+      renderBoard();
+      renderDie(document.getElementById("die1"), state.dice[0]);
+      renderDie(document.getElementById("die2"), state.dice[1]);
+      document.getElementById("welfareLabel").textContent = `${fmt(state.welfare)}원`;
+      document.getElementById("turnLabel").textContent = `${state.turnCount}턴 · ${state.mode === "PVP" ? "PvP" : "AI"}`;
+      document.getElementById("revText").textContent = String(state.revision || 0);
+
+      const cur = state.players[state.turnIndex] || state.players[0];
+      const act = canAct();
+      document.getElementById("turnBanner").textContent = state.phase === "finished" ? "게임 종료" : `${cur.name} 차례${cur.isAI ? " (AI)" : ""}`;
+      document.getElementById("centerPrompt").textContent = cur.islandTurns > 0 ? `무인도 ${cur.islandTurns}턴 남음` : cur.pendingTravel ? "우주여행 칸 선택" : "주사위 굴리기";
+      document.getElementById("rollBtn").disabled = !act || isBusy;
+      document.getElementById("escapeBtn").classList.toggle("hidden", !(act && cur.islandTurns > 0 && cur.escapeCards > 0));
+      const simBtn = document.getElementById("disconnectSimBtn");
+      if (simBtn) simBtn.disabled = !state || state.phase === "finished";
+
+      document.getElementById("playersList").innerHTML = state.players.map((p, idx) => {
+        const count = Object.keys(state.owners).filter((k) => state.owners[k] === p.id).length;
+        return `<div class="p-2 rounded-lg border ${idx === state.turnIndex ? "border-amber-400 bg-amber-400/10" : "border-white/10 bg-slate-950/60"} ${p.bankrupt ? "opacity-45" : ""}">
+          <div class="flex items-center justify-between text-xs font-black">
+            <span class="flex items-center gap-1.5"><span class="token" style="background:${p.color}">${idx + 1}</span>${p.name}</span>
+            <span class="text-amber-300">${fmt(p.money)}원</span>
+          </div>
+          <div class="text-[10px] text-slate-400 mt-0.5">${TILES[p.pos].name} · 땅 ${count} · 우대 ${p.passCards} · 탈출 ${p.escapeCards}${p.islandTurns > 0 ? ` · 무인도(${p.islandTurns}턴)` : ""}</div>
+        </div>`;
+      }).join("");
+
+      const logBox = document.getElementById("logBox");
+      logBox.innerHTML = state.logs.slice(-26).reverse().map((l) => `<div class="px-1.5 py-0.5 rounded bg-slate-950/60">${l}</div>`).join("");
+
+      clearTimeout(aiTimer);
+      if (state.phase === "playing" && cur.isAI && state.mode === "AI" && !isBusy) {
+        aiTimer = setTimeout(() => { rollDice(); }, 520);
+      }
+    }
+
+    function bindEvents() {
+      document.getElementById("boardGrid").addEventListener("click", (e) => {
+        const tileEl = e.target.closest("[data-tile-id]");
+        if (!tileEl) return;
+        const id = Number(tileEl.dataset.tileId);
+        const t = TILES[id];
+        const ownerId = state ? getOwnerId(id) : null;
+        const ownerName = (ownerId !== null && state.players[ownerId]) ? state.players[ownerId].name : "무주지";
+        document.getElementById("tileInspect").textContent = `${id}. ${t.name} · 주인: ${ownerName} · ${t.price ? `${t.price}만 / ${t.toll ? `통행료 ${t.toll}만` : `통행료 ${t.rents[0]}~${t.rents[4]}만`}` : t.desc}`;
+        if (selectingTravel && id !== 30) { selectingTravel = false; doSpaceTravel(id); }
+      });
+
+      document.getElementById("backLobbyBtn").addEventListener("click", openLobby);
+      document.getElementById("lobbyFbBtn").addEventListener("click", () => openModal("fbModal"));
+      document.getElementById("startAi2Btn").addEventListener("click", () => {
+        document.getElementById("playerNameInput").value = (document.getElementById("lobbyNameInput").value || "플레이어1").trim();
+        startOfflineGame("ai2");
+      });
+      document.getElementById("startAi4Btn").addEventListener("click", () => {
+        document.getElementById("playerNameInput").value = (document.getElementById("lobbyNameInput").value || "플레이어1").trim();
+        startOfflineGame("ai4");
+      });
+      document.getElementById("lobbyCreateBtn").addEventListener("click", async () => {
+        document.getElementById("modeSelect").value = document.getElementById("lobbySyncSelect").value;
+        document.getElementById("playerNameInput").value = (document.getElementById("lobbyNameInput").value || "방장").trim();
+        document.getElementById("maxPlayersSelect").value = document.getElementById("lobbyMaxPlayers").value;
+        document.getElementById("roomControls").classList.remove("hidden");
+        await createRoom();
+      });
+      document.getElementById("lobbyJoinBtn").addEventListener("click", async () => {
+        document.getElementById("modeSelect").value = document.getElementById("lobbySyncSelect").value;
+        document.getElementById("playerNameInput").value = (document.getElementById("lobbyNameInput").value || "참가자").trim();
+        document.getElementById("roomCodeInput").value = (document.getElementById("lobbyRoomCode").value || "").trim().toUpperCase();
+        document.getElementById("roomControls").classList.remove("hidden");
+        await joinRoom();
+      });
+
+      document.getElementById("modeSelect").addEventListener("change", (e) => {
+        const v = e.target.value;
+        document.getElementById("roomControls").classList.toggle("hidden", !(v === "bc" || v === "firebase"));
+        if (v === "ai2" || v === "ai4") startOfflineGame();
+      });
+
+      document.getElementById("rollBtn").addEventListener("click", rollDice);
+      document.getElementById("escapeBtn").addEventListener("click", useEscape);
+      document.getElementById("createRoomBtn").addEventListener("click", createRoom);
+      document.getElementById("joinRoomBtn").addEventListener("click", joinRoom);
+      document.getElementById("startPvpBtn").addEventListener("click", startPvp);
+      document.getElementById("resetMatchBtn").addEventListener("click", () => startOfflineGame());
+
+      document.getElementById("copyRoomBtn").addEventListener("click", () => {
+        if (!roomCode) return;
+        const ta = document.createElement("textarea");
+        ta.value = roomCode;
+        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+        toast(`방 코드 ${roomCode} 복사됨`);
+      });
+
+      document.getElementById("disconnectSimBtn").addEventListener("click", () => {
+        closeModal("fbModal");
+        if (state && state.phase !== "finished") triggerDisconnectEnd(state.turnIndex, "이탈 시뮬레이션");
+      });
+
+      document.getElementById("openGuideBtn").addEventListener("click", () => openModal("guideModal"));
+      document.getElementById("closeGuideBtn").addEventListener("click", () => closeModal("guideModal"));
+      document.getElementById("closeActionModalBtn").addEventListener("click", closeActionModal);
+
+      document.getElementById("openFbBtn").addEventListener("click", () => {
+        document.getElementById("fbApiKey").value = fbConfig.apiKey || "";
+        document.getElementById("fbAuthDomain").value = fbConfig.authDomain || "";
+        document.getElementById("fbDatabaseURL").value = fbConfig.databaseURL || "";
+        document.getElementById("fbProjectId").value = fbConfig.projectId || "";
+        document.getElementById("fbAppId").value = fbConfig.appId || "";
+        openModal("fbModal");
+      });
+      document.getElementById("closeFbBtn").addEventListener("click", () => closeModal("fbModal"));
+      document.getElementById("saveFbBtn").addEventListener("click", async () => {
+        saveFbConfig({
+          apiKey: document.getElementById("fbApiKey").value.trim(),
+          authDomain: document.getElementById("fbAuthDomain").value.trim(),
+          databaseURL: document.getElementById("fbDatabaseURL").value.trim(),
+          projectId: document.getElementById("fbProjectId").value.trim(),
+          appId: document.getElementById("fbAppId").value.trim()
+        });
+        fbDb = null;
+        closeModal("fbModal");
+        toast("Firebase 설정이 저장되었습니다.");
+        if (roomCode && transport === "firebase") await startTransport(roomCode);
+      });
+      document.getElementById("clearFbBtn").addEventListener("click", () => {
+        localStorage.removeItem(FB_STORAGE_KEY);
+        fbConfig = { ...DEFAULT_FB_CONFIG };
+        fbDb = null;
+        document.getElementById("fbApiKey").value = DEFAULT_FB_CONFIG.apiKey;
+        document.getElementById("fbAuthDomain").value = DEFAULT_FB_CONFIG.authDomain;
+        document.getElementById("fbDatabaseURL").value = DEFAULT_FB_CONFIG.databaseURL;
+        document.getElementById("fbProjectId").value = DEFAULT_FB_CONFIG.projectId;
+        document.getElementById("fbAppId").value = DEFAULT_FB_CONFIG.appId;
+        toast("내장 기본값으로 복원되었습니다.");
+      });
+    }
+
+    document.getElementById("guideList").innerHTML = TILES.filter((t) => t.price).map((t) =>
+      `<div class="px-2 py-1 rounded bg-slate-950 border border-white/10 flex justify-between gap-2"><span class="truncate">${t.id}. ${t.name}</span><span class="text-amber-300">${t.price}만 / ${t.toll ? `${t.toll}만` : `${t.rents[0]}~${t.rents[4]}만`}</span></div>`
+    ).join("");
+
+    bindEvents();
+    startOfflineGame();
+    openLobby();
+  </script>
+</body>
+</html>
+```
