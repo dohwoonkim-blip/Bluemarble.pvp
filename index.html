@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>부루마블 온라인 & AI - 역사국가 에디션</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11,50 +11,127 @@
   <style>
     * { box-sizing: border-box; }
     html, body {
-      margin: 0; padding: 0; width: 100%; min-height: 100dvh; overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
       font-family: "Noto Sans KR", "Inter", system-ui, -apple-system, sans-serif;
       background: radial-gradient(circle at 18% 12%, #193832 0%, #0d1a18 55%, #070d0c 100%);
-      color: #f1f5f9; user-select: none; -webkit-tap-highlight-color: transparent;
+      color: #f1f5f9;
+      user-select: none;
     }
-    .app-shell { min-height: 100dvh; display: flex; flex-direction: column; }
+
+    .app-shell {
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
 
     .lobby-overlay {
-      position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; padding: 14px;
-      background: radial-gradient(circle at 50% 22%, rgba(250, 204, 21, 0.14), rgba(7, 13, 12, 0.96) 65%);
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      pointer-events: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at 50% 22%, rgba(250, 204, 21, 0.14), rgba(7, 13, 12, 0.94) 65%);
     }
-    .lobby-overlay.is-open { display: flex; }
+    .lobby-overlay.is-open {
+      display: flex;
+      pointer-events: auto;
+    }
+
     .lobby-card {
-      width: 100%; max-width: 500px; background: rgba(15, 23, 42, 0.98);
-      border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 18px; padding: 18px;
-      display: flex; flex-direction: column; gap: 11px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+      width: 100%;
+      max-width: 490px;
+      background: rgba(15, 23, 42, 0.97);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
     }
 
     .topbar {
-      min-height: 44px; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
-      background: rgba(6, 12, 11, 0.93); border-bottom: 1px solid rgba(250, 204, 21, 0.28);
+      height: 44px;
+      flex-shrink: 0;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(6, 12, 11, 0.92);
+      border-bottom: 1px solid rgba(250, 204, 21, 0.28);
     }
-    .topbar > div { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .topbar button { white-space: nowrap; }
 
-    .main-area { flex: 1; min-height: 0; padding: 8px; display: flex; gap: 10px; }
-    .board-stage { flex: 1; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
+    .main-area {
+      flex: 1;
+      min-height: 0;
+      padding: 8px;
+      display: flex;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .board-stage {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
 
     .board-grid {
-      display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); grid-template-rows: repeat(11, minmax(0, 1fr));
-      aspect-ratio: 1 / 1; width: min(100%, 79dvh); max-width: 100%;
-      background: #081210; border: 2px solid rgba(250, 204, 21, 0.65); border-radius: 12px; overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+      grid-template-rows: repeat(11, minmax(0, 1fr));
+      aspect-ratio: 1 / 1;
+      height: 100%;
+      max-height: 100%;
+      max-width: 100%;
+      background: #081210;
+      border: 2px solid rgba(250, 204, 21, 0.65);
+      border-radius: 12px;
+      overflow: hidden;
       box-shadow: 0 18px 44px rgba(0, 0, 0, 0.68);
     }
+
     .board-center {
-      grid-column: 2 / 11; grid-row: 2 / 11;
+      grid-column: 2 / 11;
+      grid-row: 2 / 11;
       background: radial-gradient(circle at 50% 42%, #1d3b34 0%, #0f1f1b 72%, #08110f 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08); padding: 10px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 6px; overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      overflow: hidden;
     }
 
     .tile {
-      position: relative; border: 1px solid rgba(255, 255, 255, 0.13); background: rgba(13, 25, 22, 0.96);
-      padding: 2px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; cursor: pointer; min-width: 0; min-height: 0;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(13, 25, 22, 0.96);
+      padding: clamp(1px, 0.22vw, 3px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      min-width: 0;
+      min-height: 0;
     }
     .tile:hover { border-color: #facc15; z-index: 6; }
     .tile-corner { background: linear-gradient(135deg, #42330c, #141e1b); border-color: rgba(250, 204, 21, 0.72); }
@@ -62,83 +139,108 @@
     .tile-history { background: linear-gradient(180deg, rgba(153, 27, 27, 0.48), rgba(15, 23, 21, 0.96)); }
     .tile-special { background: linear-gradient(180deg, rgba(30, 58, 138, 0.45), rgba(15, 23, 21, 0.96)); }
     .tile-step { box-shadow: inset 0 0 0 2px #38bdf8, 0 0 12px rgba(56, 189, 248, 0.5); z-index: 8; }
-    .tile-selectable { box-shadow: inset 0 0 0 2px #facc15, 0 0 10px rgba(250, 204, 21, 0.45); }
+    .tile-selectable { box-shadow: inset 0 0 0 2px #facc15, 0 0 10px rgba(250, 204, 21, 0.45); animation: pulseGold 1s ease-in-out infinite alternate; }
+    @keyframes pulseGold {
+      from { background: rgba(250, 204, 21, 0.12); }
+      to { background: rgba(250, 204, 21, 0.28); }
+    }
 
-    .tile-top { display: flex; align-items: center; justify-content: space-between; gap: 1px; min-height: 9px; }
+    .tile-top { display: flex; align-items: center; justify-content: space-between; gap: 1px; min-height: 9px; flex-shrink: 0; }
     .tile-id { font-size: clamp(6px, 0.5vw, 7.5px); color: #94a3b8; font-weight: 800; line-height: 1; }
-    .owner-badge { font-size: clamp(5.5px, 0.45vw, 7px); font-weight: 900; color: #090d16; padding: 0 2px; border-radius: 3px; line-height: 1.2; white-space: nowrap; max-width: 76%; overflow: hidden; text-overflow: ellipsis; }
-    .tile-name { font-size: clamp(6px, 0.72vw, 10px); font-weight: 800; color: #f8fafc; text-align: center; line-height: 1.08; word-break: keep-all; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: auto 0; }
-    .tile-sub { font-size: clamp(5.5px, 0.54vw, 7.8px); color: #fde68a; text-align: center; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tile-tokens { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px; min-height: 9px; }
-    .token { width: 11px; height: 11px; border-radius: 999px; border: 1.5px solid #fff; color: #fff; font-size: 7px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+    .owner-badge {
+      font-size: clamp(5.8px, 0.46vw, 7px);
+      font-weight: 900;
+      color: #090d16;
+      padding: 0 2.5px;
+      border-radius: 3px;
+      line-height: 1.2;
+      white-space: nowrap;
+      max-width: 76%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tile-name {
+      font-size: clamp(6px, min(0.7vw, 1.02vh), 10px);
+      font-weight: 800;
+      color: #f8fafc;
+      text-align: center;
+      line-height: 1.08;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin: auto 0;
+      max-width: 100%;
+    }
+    .tile-sub {
+      font-size: clamp(5.5px, min(0.54vw, 0.8vh), 7.8px);
+      color: #fde68a;
+      text-align: center;
+      line-height: 1.05;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+    .tile-tokens { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px; min-height: 9px; flex-shrink: 0; }
+    .token {
+      width: 11px; height: 11px; border-radius: 999px; border: 1.5px solid #fff; color: #fff;
+      font-size: 7px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
 
     .die {
-      width: 46px; height: 46px; border-radius: 10px;
+      width: 50px; height: 50px; border-radius: 11px;
       background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 55%, #cbd5e1 100%);
       display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
-      padding: 6px; gap: 2px; border: 1px solid rgba(15, 23, 42, 0.18);
+      padding: 7px; gap: 2px; border: 1px solid rgba(15, 23, 42, 0.18);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.48), inset 0 2px 2px rgba(255, 255, 255, 0.92), inset 0 -3px 5px rgba(15, 23, 42, 0.22);
+      transform-style: preserve-3d;
     }
-    .pip { width: 7px; height: 7px; border-radius: 999px; background: #0f172a; justify-self: center; align-self: center; }
-    .die.is-one .pip { width: 11px; height: 11px; background: #dc2626; }
-    @keyframes diceRoll { 0% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(14deg); } 100% { transform: translateY(0) rotate(0deg); } }
-    .die.rolling { animation: diceRoll 0.45s ease-in-out 2; }
+    .pip { width: 8px; height: 8px; border-radius: 999px; background: radial-gradient(circle at 30% 30%, #334155, #0f172a); justify-self: center; align-self: center; }
+    .die.is-one .pip { width: 12px; height: 12px; background: radial-gradient(circle at 30% 30%, #f87171, #dc2626); }
+    @keyframes diceRoll {
+      0% { transform: translateY(0) rotate(0deg) scale(1); }
+      20% { transform: translateY(-12px) rotate(-20deg) scale(1.07); }
+      45% { transform: translateY(3px) rotate(16deg) scale(0.95); }
+      72% { transform: translateY(-6px) rotate(-10deg) scale(1.03); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); }
+    }
+    .die.rolling { animation: diceRoll 0.55s cubic-bezier(0.25, 0.85, 0.35, 1); }
 
-    .gk-stage { perspective: 1100px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0 4px; }
-    .gk-card {
-      width: min(268px, 76vw); height: 168px; position: relative;
-      transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
-      transition: transform 0.72s cubic-bezier(0.2, 0.88, 0.24, 1.06); cursor: pointer;
+    .gk-stage { perspective: 900px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0 2px; }
+    .gk-card { width: 256px; height: 162px; position: relative; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(0.2, 0.85, 0.25, 1.05); cursor: pointer; }
+    .gk-card.shaking { animation: gkShake 0.42s ease-in-out infinite; }
+    .gk-card.flipped { transform: rotateY(180deg); }
+    @keyframes gkShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-2.5deg) scale(1.02); }
+      75% { transform: rotate(2.5deg) scale(1.02); }
     }
-    .gk-card.shaking { animation: gkShake 0.34s ease-in-out infinite; }
-    .gk-card.flipped { animation: none; transform: rotateY(180deg); }
-    @keyframes gkShake { 0%, 100% { transform: rotateY(0deg) rotateZ(0deg) scale(1); } 25% { transform: rotateY(-12deg) rotateZ(-3deg) scale(1.03); } 75% { transform: rotateY(12deg) rotateZ(3deg) scale(1.03); } }
-    .gk-face {
-      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-      border-radius: 16px; padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.62);
-    }
-    .gk-back { background: repeating-linear-gradient(45deg, rgba(250, 204, 21, 0.18) 0 8px, transparent 8px 16px), linear-gradient(135deg, #78350f, #b45309 48%, #f59e0b 100%); border: 2px solid #fde047; color: #fef08a; }
-    .gk-front { transform: rotateY(180deg); background: linear-gradient(160deg, #1e293b 0%, #0f172a 70%, #020617 100%); border: 2px solid #facc15; color: #f8fafc; gap: 6px; box-shadow: 0 0 30px rgba(250, 204, 21, 0.5); }
-    .gk-sparkle { animation: gkPulse 1s ease-in-out infinite alternate; }
-    @keyframes gkPulse { from { filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.4)); } to { filter: drop-shadow(0 0 18px rgba(250, 204, 21, 1)); } }
+    .gk-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55); }
+    .gk-back { background: repeating-linear-gradient(45deg, rgba(250, 204, 21, 0.14) 0 8px, transparent 8px 16px), linear-gradient(135deg, #78350f, #b45309 45%, #f59e0b 100%); border: 2px solid #fde047; color: #fef08a; }
+    .gk-front { transform: rotateY(180deg); background: linear-gradient(160deg, #1e293b 0%, #0f172a 70%, #020617 100%); border: 2px solid #facc15; color: #f8fafc; gap: 6px; box-shadow: 0 0 24px rgba(250, 204, 21, 0.35); }
 
-    .sidebar { width: min(332px, 36vw); flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; }
+    .sidebar { width: 324px; flex-shrink: 0; height: 100%; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
     .panel { background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; padding: 9px; display: flex; flex-direction: column; gap: 6px; }
-    .scroll-box { overflow-y: auto; max-height: 220px; }
+    .scroll-box { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.4) transparent; }
+    .scroll-box::-webkit-scrollbar { width: 5px; }
+    .scroll-box::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.38); border-radius: 999px; }
 
-    @media (max-width: 860px) and (orientation: portrait) {
-      .topbar { padding: 5px 8px; gap: 4px; }
-      .main-area { flex-direction: column; padding: 6px; gap: 8px; }
-      .board-stage { width: 100%; }
-      .board-grid { width: min(100%, 97vw); height: auto; border-radius: 10px; }
-      .board-center { padding: 6px; gap: 3px; }
-      .die { width: 30px; height: 30px; padding: 4px; border-radius: 8px; }
-      .pip { width: 5px; height: 5px; }
-      .die.is-one .pip { width: 8px; height: 8px; }
-      .tile-name { font-size: clamp(5.5px, 1.55vw, 8.8px); }
-      .tile-sub { font-size: clamp(5px, 1.25vw, 7px); }
-      .token { width: 9px; height: 9px; font-size: 6px; }
-      .sidebar { width: 100%; }
-      .scroll-box { max-height: 175px; }
-    }
-    @media (max-height: 540px) and (orientation: landscape) {
-      .main-area { flex-direction: row; padding: 6px; gap: 8px; }
-      .board-grid { width: auto; height: 82dvh; }
-      .sidebar { width: 290px; }
-    }
+    .modal-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.72); display: none; pointer-events: none; align-items: center; justify-content: center; padding: 14px; }
+    .modal-overlay.is-open { display: flex; pointer-events: auto; }
+    .modal-card { width: 100%; max-width: 460px; max-height: 86dvh; overflow-y: auto; background: #0f172a; border: 1px solid rgba(250, 204, 21, 0.5); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.75); }
 
-    .modal-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.78); display: none; align-items: center; justify-content: center; padding: 14px; }
-    .modal-overlay.is-open { display: flex; }
-    .modal-card { width: 100%; max-width: 460px; max-height: 86dvh; overflow-y: auto; background: #0f172a; border: 1px solid rgba(250, 204, 21, 0.5); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-
-    .toast { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 120; background: rgba(2, 6, 23, 0.96); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.55); padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; pointer-events: none; max-width: 92vw; text-align: center; }
+    .toast { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 120; background: rgba(2, 6, 23, 0.96); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.55); padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; pointer-events: none; }
     .hidden { display: none !important; }
+    button { touch-action: manipulation; transition: transform 0.08s ease, opacity 0.15s ease; }
+    button:active:not(:disabled) { transform: scale(0.97); }
     button:disabled { opacity: 0.42; cursor: not-allowed; }
   </style>
 </head>
 <body>
-  <div id="errBanner" class="hidden bg-rose-950 text-rose-200 text-xs px-3 py-2 border-b border-rose-500/40"></div>
-
   <div class="app-shell">
     <section id="lobbyOverlay" class="lobby-overlay is-open" aria-label="시작 로비">
       <div class="lobby-card">
@@ -146,9 +248,11 @@
           <div>
             <div class="text-[11px] font-black tracking-widest text-amber-400">BLUE MARBLE · 40 TILES</div>
             <h1 class="text-xl font-black text-white mt-0.5">부루마블 역사국가 에디션</h1>
-            <p class="text-xs text-slate-300 mt-1">PvP AI 분리 · 2~4인 슬롯 · 75초 재접속 유예 · 3D 황금열쇠</p>
+            <p class="text-xs text-slate-300 mt-1">75초 재접속 유예 · 무인도 턴 복구 · 카톡 초대 링크 지원</p>
           </div>
-          <button type="button" id="lobbyFbBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/15 text-[11px] font-bold">Firebase 설정</button>
+          <button type="button" id="lobbyFbBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/15 text-[11px] font-bold whitespace-nowrap">
+            Firebase 설정
+          </button>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
@@ -159,8 +263,8 @@
           <div>
             <label class="block text-[10px] font-bold text-slate-400 mb-1">PvP 동기화</label>
             <select id="lobbySyncSelect" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs font-bold">
-              <option value="firebase" selected>Firebase RTDB + BC</option>
-              <option value="bc">BroadcastChannel 전용</option>
+              <option value="firebase" selected>Firebase Realtime DB (내장)</option>
+              <option value="bc">BroadcastChannel (로컬 탭)</option>
             </select>
           </div>
         </div>
@@ -176,14 +280,16 @@
           </button>
         </div>
 
-        <div class="p-3 rounded-xl bg-slate-950/85 border border-sky-400/25 space-y-2">
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-white/10 space-y-2">
           <div class="flex items-center justify-between text-[11px] font-bold text-sky-300">
-            <span>🌐 방 코드 PvP (인간 전용·AI 없음)</span>
-            <span class="text-[10px] text-slate-400">75초 유예</span>
+            <span>방 코드 PvP (2~4인)</span>
+            <span class="text-[10px] text-slate-400">75초 유예 후 꼴찌 정산</span>
           </div>
           <div class="grid grid-cols-4 gap-1.5">
             <select id="lobbyMaxPlayers" class="px-2 py-2 rounded-lg bg-slate-900 border border-white/15 text-xs font-bold">
-              <option value="2">2인</option><option value="3">3인</option><option value="4" selected>4인</option>
+              <option value="2">2인</option>
+              <option value="3">3인</option>
+              <option value="4" selected>4인</option>
             </select>
             <input id="lobbyRoomCode" type="text" maxlength="6" placeholder="방코드" class="px-2 py-2 rounded-lg bg-slate-900 border border-white/15 text-xs font-mono uppercase" />
             <button type="button" id="lobbyCreateBtn" class="px-2 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black">방 생성</button>
@@ -194,15 +300,15 @@
     </section>
 
     <header class="topbar">
-      <div>
-        <button type="button" id="backLobbyBtn" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 border border-white/15">로비</button>
-        <span class="font-black text-xs sm:text-sm text-amber-300">🌐 부루마블 · 역사국가</span>
-        <span id="syncBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/35">오프라인/AI</span>
+      <div class="flex items-center gap-2 min-w-0">
+        <button type="button" id="backLobbyBtn" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 border border-white/15 whitespace-nowrap">로비</button>
+        <span class="font-black text-sm text-amber-300 whitespace-nowrap">🌐 부루마블 · 역사국가 에디션</span>
+        <span id="syncBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/35 whitespace-nowrap">오프라인/AI</span>
       </div>
-      <div>
-        <button type="button" id="openGuideBtn" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 border border-white/15">가격표·규칙</button>
-        <button type="button" id="openFbBtn" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 border border-white/15">Firebase</button>
-        <button type="button" id="resetMatchBtn" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-400/35">새 게임</button>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="openGuideBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 border border-white/15">가격표·규칙</button>
+        <button type="button" id="openFbBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 border border-white/15">Firebase 설정</button>
+        <button type="button" id="resetMatchBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-400/35">새 게임</button>
       </div>
     </header>
 
@@ -212,23 +318,25 @@
           <div id="boardCenter" class="board-center">
             <div class="flex items-center justify-between gap-2 text-xs">
               <div>
-                <div class="text-[10px] font-extrabold text-amber-400">BLUE MARBLE</div>
-                <div id="turnLabel" class="font-black text-xs sm:text-sm whitespace-nowrap">1턴 · AI 대전</div>
+                <div class="text-[10px] font-extrabold text-amber-400 tracking-wider">BLUE MARBLE</div>
+                <div id="turnLabel" class="font-black text-sm">1턴 · AI 대전</div>
               </div>
               <div class="text-right">
                 <div class="text-[10px] text-slate-400">사회복지기금</div>
-                <div id="welfareLabel" class="font-black text-xs sm:text-sm text-emerald-300 whitespace-nowrap">0만 원</div>
+                <div id="welfareLabel" class="font-black text-sm text-emerald-300">0만 원</div>
               </div>
             </div>
-            <div class="my-auto flex flex-col items-center gap-2 text-center">
-              <div id="turnBanner" class="px-2.5 py-0.5 rounded-full bg-slate-950/80 border border-amber-400/45 text-amber-300 text-[11px] font-black">게임 준비 중</div>
-              <div class="flex items-center gap-2.5">
-                <div id="die1" class="die"></div>
-                <div id="die2" class="die"></div>
+
+            <div class="my-auto flex flex-col items-center gap-2.5 text-center">
+              <div id="turnBanner" class="px-3 py-1 rounded-full bg-slate-950/80 border border-amber-400/45 text-amber-300 text-xs font-black">게임 준비 중</div>
+              <div class="flex items-center gap-3">
+                <div id="die1" class="die" aria-label="주사위 1"></div>
+                <div id="die2" class="die" aria-label="주사위 2"></div>
               </div>
-              <div id="centerPrompt" class="text-[11px] text-slate-200 font-medium">주사위를 굴려 이동하세요.</div>
+              <div id="centerPrompt" class="text-xs text-slate-200 font-medium">주사위를 굴려 이동하세요. (더블 시 한 번 더!)</div>
             </div>
-            <div class="bg-slate-950/75 border border-white/10 rounded-lg px-2 py-1 flex items-center justify-between gap-2 text-[10px]">
+
+            <div class="bg-slate-950/75 border border-white/10 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]">
               <span id="tileInspect" class="truncate text-slate-200">칸을 클릭하면 가격·통행료 정보가 표시됩니다.</span>
               <span id="roomChip" class="text-sky-300 font-extrabold whitespace-nowrap">AI 4인</span>
             </div>
@@ -242,84 +350,111 @@
             <select id="modeSelect" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-white/15 text-[11px] font-bold">
               <option value="ai4" selected>오프라인/AI (4인·293만)</option>
               <option value="ai2">오프라인/AI (1v1·586만)</option>
-              <option value="pvp">방코드 PvP (인간 전용)</option>
+              <option value="bc">BroadcastChannel PvP</option>
+              <option value="firebase">Firebase RTDB PvP</option>
             </select>
-            <input id="playerNameInput" type="text" value="플레이어1" maxlength="10" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-white/15 text-[11px] font-bold" />
+            <input id="playerNameInput" type="text" value="플레이어1" maxlength="10" placeholder="닉네임" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-white/15 text-[11px] font-bold" />
           </div>
 
           <div id="roomControls" class="hidden grid-cols-4 gap-1.5">
-            <select id="maxPlayersSelect" class="px-1.5 py-1.5 rounded-lg bg-slate-950 border border-white/15 text-[11px] font-bold">
-              <option value="2">2인</option><option value="3">3인</option><option value="4" selected>4인</option>
+            <select id="maxPlayersSelect" class="col-span-1 px-1.5 py-1.5 rounded-lg bg-slate-950 border border-white/15 text-[11px] font-bold">
+              <option value="2">2인</option>
+              <option value="3">3인</option>
+              <option value="4" selected>4인</option>
             </select>
-            <input id="roomCodeInput" type="text" maxlength="6" placeholder="방코드" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-white/15 text-[11px] font-mono uppercase" />
-            <button type="button" id="createRoomBtn" class="px-2 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-black">생성</button>
-            <button type="button" id="joinRoomBtn" class="px-2 py-1.5 rounded-lg bg-indigo-500 text-white text-[11px] font-black">참가</button>
+            <input id="roomCodeInput" type="text" maxlength="6" placeholder="방코드" class="col-span-1 px-2 py-1.5 rounded-lg bg-slate-950 border border-white/15 text-[11px] font-mono uppercase" />
+            <button type="button" id="createRoomBtn" class="px-2 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-[11px] font-black">생성</button>
+            <button type="button" id="joinRoomBtn" class="px-2 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-[11px] font-black">참가</button>
           </div>
 
           <div id="roomActiveBar" class="hidden flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-sky-950/50 border border-sky-400/30 text-[11px]">
-            <span class="font-bold text-sky-300">방 <code id="roomCodeText" class="font-black">------</code> · <span id="slotText">0/4</span> · rev <span id="revText">0</span></span>
+            <span class="font-bold text-sky-300">방 <code id="roomCodeText" class="font-black tracking-widest">------</code> · rev <span id="revText">0</span></span>
             <div class="flex gap-1">
-              <button type="button" id="copyRoomBtn" class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold">복사</button>
-              <button type="button" id="startPvpBtn" class="px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 text-[10px] font-black">시작</button>
+              <button type="button" id="copyRoomBtn" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold">링크복사</button>
+              <button type="button" id="startPvpBtn" class="px-1.5 py-0.5 rounded bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-[10px] font-black">시작</button>
             </div>
           </div>
 
-          <button type="button" id="rollBtn" class="py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm">🎲 주사위 굴리기</button>
-          <button type="button" id="escapeBtn" class="hidden py-1.5 rounded-lg bg-emerald-400 text-slate-950 text-[11px] font-black">📻 무인도 탈출권 사용</button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" id="rollBtn" class="col-span-2 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm shadow-lg">
+              🎲 주사위 굴리기
+            </button>
+            <button type="button" id="escapeBtn" class="hidden col-span-2 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-[11px] font-black">
+              📻 무인도 탈출권 사용
+            </button>
+          </div>
         </div>
 
-        <div class="panel">
-          <div class="text-xs font-black">플레이어 현황</div>
+        <div class="panel" style="max-height: 35%;">
+          <div class="flex items-center justify-between text-xs font-black">
+            <span>플레이어 현황</span>
+            <span class="text-[10px] font-semibold text-slate-400">75초 유예·자동 복구</span>
+          </div>
           <div id="playersList" class="scroll-box flex flex-col gap-1.5 pr-1"></div>
         </div>
-        <div class="panel">
+
+        <div class="panel flex-1 min-h-0 overflow-hidden">
           <div class="text-xs font-black">진행 로그</div>
-          <div id="logBox" class="scroll-box flex flex-col gap-1 pr-1 text-[11px] text-slate-300"></div>
+          <div id="logBox" class="scroll-box flex-1 flex flex-col gap-1 pr-1 text-[11px] text-slate-300"></div>
         </div>
       </aside>
     </main>
   </div>
 
-  <div id="actionModal" class="modal-overlay">
+  <div id="actionModal" class="modal-overlay" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between gap-2">
         <h3 id="modalTitle" class="text-base font-black text-amber-300">알림</h3>
-        <button type="button" id="closeActionModalBtn" class="px-2 py-0.5 rounded bg-slate-800 text-xs font-bold">✕</button>
+        <button type="button" id="closeActionModalBtn" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕</button>
       </div>
-      <div id="modalBody" class="text-sm text-slate-200"></div>
+      <div id="modalBody" class="text-sm text-slate-200 leading-relaxed"></div>
       <div id="modalFooter" class="flex flex-wrap justify-end gap-2"></div>
     </div>
   </div>
 
-  <div id="guideModal" class="modal-overlay">
-    <div class="modal-card" style="max-width:660px;">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-amber-300">40칸 가격표 & 규칙</h3>
-        <button type="button" id="closeGuideBtn" class="px-2 py-0.5 rounded bg-slate-800 text-xs font-bold">✕</button>
+  <div id="guideModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 660px;">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-base font-black text-amber-300">40칸 가격표 & 핵심 규칙</h3>
+        <button type="button" id="closeGuideBtn" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕</button>
       </div>
-      <div id="guideList" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
+      <div class="text-xs text-slate-200 space-y-1.5">
+        <p><strong>초기 자금:</strong> 2인 586만 원 / 4인 293만 원 · <strong>출발 월급:</strong> 20만 원 · <strong>자동 턴 전환:</strong> 수동 턴 넘기기 없음(더블 시 1회 추가).</p>
+        <p><strong>건설 불가:</strong> 역사국가(청나라·오스만제국·유고슬라비아·나치독일·프로이센·대일본제국·소련), 제주도, 독도, 서울.</p>
+        <p><strong>이탈 유예:</strong> 연결 끊김 시 75초 유예 후 재접속 없으면 꼴찌 정산 및 턴 자동 복구.</p>
+        <div id="guideList" class="grid grid-cols-2 gap-1.5 pt-2 text-[11px]"></div>
+      </div>
     </div>
   </div>
 
-  <div id="fbModal" class="modal-overlay">
+  <div id="fbModal" class="modal-overlay" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-amber-300">Firebase RTDB 설정</h3>
-        <button type="button" id="closeFbBtn" class="px-2 py-0.5 rounded bg-slate-800 text-xs font-bold">✕</button>
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-base font-black text-amber-300">Firebase Realtime Database 설정</h3>
+        <button type="button" id="closeFbBtn" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold">✕</button>
       </div>
-      <input id="fbApiKey" type="text" placeholder="apiKey" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-white/20 text-xs" />
-      <input id="fbAuthDomain" type="text" placeholder="authDomain" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-white/20 text-xs" />
-      <input id="fbDatabaseURL" type="url" placeholder="databaseURL" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-white/20 text-xs" />
-      <div class="grid grid-cols-2 gap-2">
-        <input id="fbProjectId" type="text" placeholder="projectId" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-white/20 text-xs" />
-        <input id="fbAppId" type="text" placeholder="appId" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-white/20 text-xs" />
-      </div>
-      <div class="flex justify-between gap-2">
-        <button type="button" id="disconnectSimBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-200 border border-rose-400/40 text-[11px] font-bold">75초 유예 테스트</button>
-        <div class="flex gap-2">
-          <button type="button" id="clearFbBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold">기본값</button>
-          <button type="button" id="saveFbBtn" class="px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 text-xs font-black">저장</button>
+      <div class="text-xs text-slate-300 space-y-2">
+        <p>내장된 기본 설정이 적용되어 있으며, 변경 시 <code>localStorage</code>에 저장됩니다.</p>
+        <input id="fbApiKey" type="text" placeholder="apiKey" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-white/20 text-xs text-white" />
+        <input id="fbAuthDomain" type="text" placeholder="authDomain (예: xxx.firebaseapp.com)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-white/20 text-xs text-white" />
+        <input id="fbDatabaseURL" type="url" placeholder="databaseURL (https://xxx-default-rtdb.firebaseio.com)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-white/20 text-xs text-white" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="fbProjectId" type="text" placeholder="projectId" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-white/20 text-xs text-white" />
+          <input id="fbAppId" type="text" placeholder="appId" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-white/20 text-xs text-white" />
         </div>
+        <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-bold text-amber-200">개발자/테스트 · 이탈 시뮬레이션</div>
+            <div class="text-[10px] text-slate-400">현재 턴 플레이어 유예/이탈 테스트</div>
+          </div>
+          <button type="button" id="disconnectSimBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40 text-[11px] font-extrabold whitespace-nowrap">
+            이탈 시뮬레이션
+          </button>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="clearFbBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">기본값 복원</button>
+        <button type="button" id="saveFbBtn" class="px-3 py-1.5 rounded-lg bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-black">저장</button>
       </div>
     </div>
   </div>
@@ -327,20 +462,20 @@
   <div id="toast" class="toast hidden"></div>
 
   <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, get, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    const showErr = (msg) => { const b = document.getElementById("errBanner"); if (b) { b.textContent = "오류: " + msg; b.classList.remove("hidden"); } };
-    window.addEventListener("error", (e) => showErr(e.message || "스크립트 오류"));
-    window.addEventListener("unhandledrejection", (e) => showErr(e.reason?.message || String(e.reason)));
+    import { initializeApp, deleteApp, getApps } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import { getDatabase, ref, set, update, get, onValue, onDisconnect, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
 
     const DEFAULT_FB_CONFIG = {
       apiKey: "AIzaSyBlM29Jn18jb-MpVUjzMXu5ZZy0SAmqjSY",
       authDomain: "bluemarble-pvp.firebaseapp.com",
       databaseURL: "https://bluemarble-pvp-default-rtdb.firebaseio.com",
       projectId: "bluemarble-pvp",
-      appId: "1:1082384926371:web:58de3822be7b476adc2116"
+      storageBucket: "bluemarble-pvp.firebasestorage.app",
+      messagingSenderId: "1082384926371",
+      appId: "1:1082384926371:web:58de3822be7b476adc2116",
+      measurementId: "G-ZMQ2QJ4DEP"
     };
+
     const TILES = [
       { id: 0, name: "출발!", type: "start", salary: 20, desc: "경유/도착 월급 20만 원" },
       { id: 1, name: "북한", price: 5, build: 5, rents: [0.2, 1, 3, 9, 25] },
@@ -352,7 +487,7 @@
       { id: 7, name: "황금열쇠", type: "key", desc: "황금열쇠 3D 카드 뽑기" },
       { id: 8, name: "카이로", price: 10, build: 5, rents: [0.6, 3, 9, 27, 55] },
       { id: 9, name: "오스만제국", history: true, noBuild: true, price: 25, toll: 35 },
-      { id: 10, name: "무인도!", type: "island", desc: "3턴 휴식" },
+      { id: 10, name: "무인도!", type: "island", desc: "3턴 휴식 (더블·탈출권 즉시 탈출)" },
       { id: 11, name: "아테네", price: 14, build: 10, rents: [1, 5, 15, 45, 75] },
       { id: 12, name: "황금열쇠", type: "key", desc: "황금열쇠 3D 카드 뽑기" },
       { id: 13, name: "코펜하겐", price: 16, build: 10, rents: [1.2, 6, 18, 50, 90] },
@@ -362,7 +497,7 @@
       { id: 17, name: "헬싱키", price: 18, build: 10, rents: [1.4, 7, 21, 55, 95] },
       { id: 18, name: "황금열쇠", type: "key", desc: "황금열쇠 3D 카드 뽑기" },
       { id: 19, name: "오타와", price: 20, build: 10, rents: [1.6, 8, 24, 60, 100] },
-      { id: 20, name: "사회복지기금 접수처!", type: "welfare_claim", desc: "기금 전액 수령" },
+      { id: 20, name: "사회복지기금 접수처!", type: "welfare_claim", desc: "적립된 사회복지기금 전액 수령" },
       { id: 21, name: "부에노스아이레스", price: 22, build: 15, rents: [1.8, 9, 27, 70, 105] },
       { id: 22, name: "황금열쇠", type: "key", desc: "황금열쇠 3D 카드 뽑기" },
       { id: 23, name: "나치독일", history: true, noBuild: true, price: 40, toll: 60 },
@@ -372,7 +507,7 @@
       { id: 27, name: "리스본", price: 27, build: 15, rents: [2.2, 11, 33, 80, 115] },
       { id: 28, name: "프로이센", history: true, noBuild: true, price: 40, toll: 70 },
       { id: 29, name: "빈", price: 28, build: 15, rents: [2.4, 12, 36, 85, 120] },
-      { id: 30, name: "우주여행!", type: "space_travel", desc: "원하는 칸으로 이동" },
+      { id: 30, name: "우주여행!", type: "space_travel", desc: "다음 턴 원하는 칸으로 즉시 이동" },
       { id: 31, name: "파리", price: 30, build: 20, rents: [2.6, 13, 39, 90, 127] },
       { id: 32, name: "대일본제국", history: true, noBuild: true, price: 45, toll: 40 },
       { id: 33, name: "로마", price: 32, build: 20, rents: [2.8, 14, 42, 95, 140] },
@@ -380,241 +515,134 @@
       { id: 35, name: "황금열쇠", type: "key", desc: "황금열쇠 3D 카드 뽑기" },
       { id: 36, name: "소련", history: true, noBuild: true, price: 50, toll: 100 },
       { id: 37, name: "뉴욕", price: 35, build: 20, rents: [3.5, 17, 51, 110, 150] },
-      { id: 38, name: "사회복지기금", type: "welfare_pay", desc: "15만 원 납부" },
+      { id: 38, name: "사회복지기금", type: "welfare_pay", desc: "사회복지기금 15만 원 납부" },
       { id: 39, name: "서울", noBuild: true, price: 100, toll: 200 }
     ];
+
     const GOLDEN_KEYS = [
       { id: 1, title: "관광여행(제주)", kind: "move_to", target: 5, text: "제주도로 이동합니다." },
       { id: 2, title: "관광여행(독도)", kind: "move_to", target: 25, text: "독도로 이동합니다." },
       { id: 3, title: "관광여행(서울)", kind: "move_to", target: 39, text: "서울로 이동합니다." },
-      { id: 4, title: "고속도로", kind: "move_start", text: "출발지 이동 + 월급 20만 원" },
-      { id: 5, title: "세계일주 보너스", kind: "lap_bonus", text: "35만 원을 수령합니다." },
-      { id: 6, title: "무인도 직행", kind: "go_island", text: "무인도(10)로 직행합니다." },
-      { id: 7, title: "복권 당첨", kind: "gain", amount: 20, text: "20만 원을 수령합니다." },
-      { id: 8, title: "과속 벌금", kind: "pay", amount: 5, text: "5만 원을 납부합니다." },
-      { id: 9, title: "우대권", kind: "keep_pass", text: "통행료 1회 면제 카드 보관." },
-      { id: 10, title: "무인도 탈출권", kind: "keep_escape", text: "무인도 즉시 탈출 카드 보관." }
+      { id: 4, title: "고속도로", kind: "move_start", text: "출발지로 이동하고 월급 20만 원 수령." },
+      { id: 5, title: "세계일주 초대권", kind: "lap_bonus", text: "한 바퀴 보너스! 35만 원 수령." },
+      { id: 6, title: "우주여행 초대권", kind: "move_to", target: 30, text: "우주여행!(30) 칸으로 이동." },
+      { id: 7, title: "항공여행", kind: "move_start", text: "출발점으로 이동하고 월급 20만 원 수령." },
+      { id: 8, title: "유람선 여행", kind: "move_to", target: 3, text: "청나라로 이동합니다." },
+      { id: 9, title: "사회복지기금 배당", kind: "move_welfare", text: "사회복지기금 접수처!(20)로 이동." },
+      { id: 10, title: "무인도 직행", kind: "go_island", text: "폭풍우를 만나 무인도!(10)로 직행." },
+      { id: 11, title: "이사 (뒤로 2칸)", kind: "move_rel", delta: -2, text: "뒤로 2칸 이동합니다." },
+      { id: 12, title: "이사 (뒤로 3칸)", kind: "move_rel", delta: -3, text: "뒤로 3칸 이동합니다." },
+      { id: 13, title: "반액대매출", kind: "fire_sale", text: "가장 비싼 소유지를 반값에 은행 매각." },
+      { id: 14, title: "노벨평화상 수상", kind: "gain", amount: 30, text: "상금 30만 원 수령." },
+      { id: 15, title: "복권 당첨", kind: "gain", amount: 20, text: "당첨금 20만 원 수령." },
+      { id: 16, title: "자동차 경주 우승", kind: "gain", amount: 10, text: "우승 상금 10만 원 수령." },
+      { id: 17, title: "장학금 혜택", kind: "gain", amount: 10, text: "장학금 10만 원 수령." },
+      { id: 18, title: "연금 혜택", kind: "gain", amount: 5, text: "연금 5만 원 수령." },
+      { id: 19, title: "생일축하", kind: "birthday", amount: 2, text: "다른 플레이어에게 각 2만 원씩 수령." },
+      { id: 20, title: "장기자랑 우승", kind: "gain", amount: 15, text: "상금 15만 원 수령." },
+      { id: 21, title: "정기종합소득세", kind: "tax", rates: { villa: 3, building: 10, hotel: 15 }, text: "호텔 15 / 빌딩 10 / 별장 3만 납부." },
+      { id: 22, title: "건물수리비 지불", kind: "tax", rates: { villa: 3, building: 6, hotel: 10 }, text: "호텔 10 / 빌딩 6 / 별장 3만 납부." },
+      { id: 23, title: "방범비", kind: "tax", rates: { villa: 1, building: 3, hotel: 5 }, text: "호텔 5 / 빌딩 3 / 별장 1만 납부." },
+      { id: 24, title: "해외유학", kind: "pay", amount: 10, text: "10만 원 납부." },
+      { id: 25, title: "병원비", kind: "pay", amount: 5, text: "5만 원 납부." },
+      { id: 26, title: "과속운전 벌금", kind: "pay", amount: 5, text: "5만 원 납부." },
+      { id: 27, title: "우대권 (1)", kind: "keep_pass", text: "통행료 1회 면제 카드 보관." },
+      { id: 28, title: "우대권 (2)", kind: "keep_pass", text: "통행료 1회 면제 카드 보관." },
+      { id: 29, title: "무인도 탈출권 (무전기)", kind: "keep_escape", text: "무인도 즉시 탈출 카드 보관." },
+      { id: 30, title: "무인도 탈출권 (여분)", kind: "keep_escape", text: "무인도 즉시 탈출 카드 보관." }
     ];
+
     const COLORS = ["#ef4444", "#3b82f6", "#10b981", "#a855f7"];
     const PIP_MAP = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
-    const FB_KEY = "bm_firebase_config_v1";
-    const CLIENT_ID = sessionStorage.getItem("bm_cid") || (() => { const v = "c_" + Math.random().toString(36).slice(2, 10); sessionStorage.setItem("bm_cid", v); return v; })();
+    const FB_STORAGE_KEY = "bm_firebase_config_v1";
+    const SESSION_STORAGE_KEY = "bm_session_v2";
+    const GRACE_MS = 75000;
+    const STUCK_TURN_MS = 14000;
 
-    let state = null, isBusy = false, selectingTravel = false, modalResolve = null, aiTimer = null, hbTimer = null;
-    let roomCode = "", mySlot = 0, unsubRoom = null, bc = null;
-    let fbConfig = { ...DEFAULT_FB_CONFIG };
-    try { fbConfig = { ...DEFAULT_FB_CONFIG, ...(JSON.parse(localStorage.getItem(FB_KEY) || "null") || {}) }; } catch (_) {}
+    function loadSession() {
+      try {
+        const s = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || "{}");
+        return {
+          clientId: s.clientId || ("u_" + Math.random().toString(36).slice(2, 9)),
+          nick: s.nick || "플레이어1",
+          room: s.room || ""
+        };
+      } catch (_) {
+        return { clientId: "u_" + Math.random().toString(36).slice(2, 9), nick: "플레이어1", room: "" };
+      }
+    }
+    const session = loadSession();
+    const clientId = session.clientId;
+    const urlParams = new URLSearchParams(location.search);
+    const urlRoom = (urlParams.get("room") || "").trim().toUpperCase();
+
+    let state = null;
+    let isBusy = false;
+    let selectingTravel = false;
+    let modalResolve = null;
+    let aiTimer = null;
+
+    let roomCode = null;
+    let transport = "offline";
+    let myPlayerId = 0;
+    let bc = null;
+    let fbApp = null;
+    let fbDb = null;
+    let fbUnsub = null;
+    let fbConfig = loadFbConfig();
 
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const fmt = (v) => (Number.isInteger(v) ? `${v}만` : `${Number(v).toFixed(1)}만`);
-    const toast = (m) => { const el = document.getElementById("toast"); el.textContent = m; el.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2200); };
-    const openModal = (id) => document.getElementById(id)?.classList.add("is-open");
-    const closeModal = (id) => document.getElementById(id)?.classList.remove("is-open");
 
-    function norm() {
-      if (!state) return;
-      state.logs = Array.isArray(state.logs) ? state.logs : [];
-      state.players = Array.isArray(state.players) ? state.players : [];
-      state.owners = state.owners && typeof state.owners === "object" ? state.owners : {};
-      state.buildings = state.buildings && typeof state.buildings === "object" ? state.buildings : {};
-      for (let i = 0; i < 40; i++) {
-        const k = String(i);
-        const o = state.owners[k];
-        state.owners[k] = (o === null || o === undefined || o === "") ? null : Number(o);
-        const b = state.buildings[k] || {};
-        state.buildings[k] = { villa: !!b.villa, building: !!b.building, hotel: !!b.hotel };
-      }
-    }
-    const ownerOf = (id) => (norm(), state.owners[String(id)]);
-    const bldOf = (id) => (norm(), state.buildings[String(id)]);
-    const setOwner = (id, pid) => { norm(); const k = String(id); if (pid == null) { state.owners[k] = null; state.buildings[k] = { villa: false, building: false, hotel: false }; } else state.owners[k] = Number(pid); };
-
-    function getDb() {
-      if (!fbConfig?.databaseURL || !fbConfig?.apiKey) return null;
-      const app = getApps().length ? getApps()[0] : initializeApp(fbConfig);
-      return getDatabase(app);
-    }
-
-    function bindRoomSync(code) {
-      if (unsubRoom) { try { unsubRoom(); } catch (_) {} unsubRoom = null; }
-      if (bc) { try { bc.close(); } catch (_) {} bc = null; }
-      const syncMode = document.getElementById("lobbySyncSelect").value;
-      if (syncMode !== "firebase") {
-        bc = new BroadcastChannel("bm_room_" + code);
-        bc.onmessage = (ev) => {
-          const incoming = ev.data;
-          if (!incoming || (state && incoming.revision <= state.revision)) return;
-          state = incoming;
-          syncUI();
-        };
-        document.getElementById("syncBadge").textContent = "BC 동기화";
-        return;
-      }
-      const db = getDb();
-      if (!db) { toast("Firebase 설정이 없어 BC 모드로 전환"); document.getElementById("lobbySyncSelect").value = "bc"; bindRoomSync(code); return; }
-      const r = ref(db, `rooms/${code}`);
-      unsubRoom = onValue(r, (snap) => {
-        const val = snap.val();
-        if (!val || !val.state) return;
-        const incoming = val.state;
-        if (state && incoming.revision < state.revision) return;
-        state = incoming;
-        syncUI();
-      });
-      document.getElementById("syncBadge").textContent = "Firebase 실시간";
-    }
-
-    async function pushRoomState() {
-      if (!state || state.mode !== "PVP" || !roomCode) return;
-      state.revision = (Number(state.revision) || 0) + 1;
-      state.updatedAt = Date.now();
-      if (bc) bc.postMessage(state);
-      const db = getDb();
-      if (db && document.getElementById("lobbySyncSelect").value === "firebase") {
-        await set(ref(db, `rooms/${roomCode}/state`), state);
-      }
-    }
-
-    function makeHumanSlots(maxPlayers, hostName) {
-      const money = maxPlayers === 2 ? 586 : 293;
-      return Array.from({ length: maxPlayers }, (_, i) => ({
-        id: i,
-        name: i === 0 ? hostName : `대기 슬롯 ${i + 1}`,
-        shortTag: `P${i + 1}`,
-        isAI: false,
-        occupied: i === 0,
-        clientId: i === 0 ? CLIENT_ID : null,
-        lastSeen: Date.now(),
-        color: COLORS[i % 4],
-        pos: 0, money, laps: 0, islandTurns: 0, pendingTravel: false, doubles: 0, bankrupt: false, passCards: 0, escapeCards: 0
+    function saveSession(nick, room) {
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+        clientId,
+        nick: nick || session.nick,
+        room: room !== undefined ? room : session.room
       }));
     }
 
-    async function createPvpRoom(code, maxPlayers) {
+    function loadFbConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(FB_STORAGE_KEY) || "null");
+        return { ...DEFAULT_FB_CONFIG, ...(saved && typeof saved === "object" ? saved : {}) };
+      } catch (_) {
+        return { ...DEFAULT_FB_CONFIG };
+      }
+    }
+    function saveFbConfig(cfg) {
+      fbConfig = { ...DEFAULT_FB_CONFIG, ...cfg };
+      localStorage.setItem(FB_STORAGE_KEY, JSON.stringify(fbConfig));
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2300);
+    }
+
+    function stopSync() {
+      if (bc) { try { bc.close(); } catch (_) {} bc = null; }
+      if (fbUnsub) { try { fbUnsub(); } catch (_) {} fbUnsub = null; }
+    }
+
+    function openLobby() {
       clearTimeout(aiTimer);
-      const name = (document.getElementById("lobbyNameInput").value || document.getElementById("playerNameInput").value || "플레이어1").trim();
-      roomCode = (code || Math.random().toString(36).slice(2, 8)).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "ROOM01";
-      mySlot = 0;
-      state = {
-        mode: "PVP", roomCode, maxPlayers, started: false, phase: "lobby", revision: 1,
-        turnCount: 1, turnIndex: 0, welfare: 0, dice: [1, 1],
-        players: makeHumanSlots(maxPlayers, name), owners: {}, buildings: {},
-        logs: [`🌐 PvP 방 ${roomCode} 생성 (${maxPlayers}인·AI 없음)`]
-      };
-      document.getElementById("modeSelect").value = "pvp";
-      document.getElementById("roomControls").classList.remove("hidden");
-      document.getElementById("roomActiveBar").classList.remove("hidden");
-      document.getElementById("roomCodeText").textContent = roomCode;
-      document.getElementById("roomChip").textContent = `PVP ${maxPlayers}인`;
-      bindRoomSync(roomCode);
-      await pushRoomState();
-      closeModal("lobbyOverlay");
-      syncUI();
-      toast(`방 ${roomCode} 생성 완료`);
-    }
-
-    async function joinPvpRoom(code) {
-      clearTimeout(aiTimer);
-      const clean = (code || "").trim().toUpperCase();
-      if (!clean) return toast("방 코드를 입력하세요.");
-      const name = (document.getElementById("lobbyNameInput").value || document.getElementById("playerNameInput").value || "플레이어2").trim();
-      roomCode = clean;
-      document.getElementById("modeSelect").value = "pvp";
-      document.getElementById("roomControls").classList.remove("hidden");
-      document.getElementById("roomActiveBar").classList.remove("hidden");
-      document.getElementById("roomCodeText").textContent = roomCode;
-      bindRoomSync(roomCode);
-
-      const db = getDb();
-      let roomState = null;
-      if (db && document.getElementById("lobbySyncSelect").value === "firebase") {
-        const snap = await get(ref(db, `rooms/${roomCode}/state`));
-        roomState = snap.val();
-      }
-      if (!roomState) {
-        toast("방을 찾지 못했거나 BC 대기 중입니다.");
-        return;
-      }
-      state = roomState;
-      norm();
-      const existing = state.players.findIndex((p) => p.clientId === CLIENT_ID);
-      if (existing >= 0) {
-        mySlot = existing;
-        state.players[existing].lastSeen = Date.now();
-      } else {
-        const empty = state.players.findIndex((p) => !p.occupied);
-        if (empty < 0) return toast("방 인원이 가득 찼습니다.");
-        mySlot = empty;
-        state.players[empty].occupied = true;
-        state.players[empty].clientId = CLIENT_ID;
-        state.players[empty].name = name;
-        state.players[empty].lastSeen = Date.now();
-        state.logs.push(`🙋 ${name} 입장 (${empty + 1}/${state.players.length})`);
-      }
-      document.getElementById("roomChip").textContent = `PVP ${state.players.length}인`;
-      await pushRoomState();
-      closeModal("lobbyOverlay");
+      stopSync();
+      closeActionModal();
+      isBusy = false;
+      selectingTravel = false;
+      document.getElementById("lobbyOverlay")?.classList.add("is-open");
       syncUI();
     }
-
-    async function startPvpMatch() {
-      if (!state || state.mode !== "PVP") return;
-      const joined = state.players.filter((p) => p.occupied).length;
-      if (joined < 2) return toast("최소 2명 이상 입장해야 시작합니다.");
-      state.started = true;
-      state.phase = "playing";
-      state.turnIndex = state.players.findIndex((p) => p.occupied);
-      state.logs.push(`🚀 PvP 게임 시작 (${joined}인)`);
-      await pushRoomState();
-      syncUI();
+    function closeLobby() {
+      document.getElementById("lobbyOverlay")?.classList.remove("is-open");
     }
 
-    function gridPos(id) {
-      if (id <= 10) return { r: 11, c: 11 - id };
-      if (id <= 20) return { r: 11 - (id - 10), c: 1 };
-      if (id <= 30) return { r: 1, c: 1 + (id - 20) };
-      return { r: 1 + (id - 30), c: 11 };
-    }
-    function renderDie(el, v) {
-      const n = Math.max(1, Math.min(6, Number(v) || 1));
-      el.classList.toggle("is-one", n === 1);
-      const pips = PIP_MAP[n];
-      el.innerHTML = Array.from({ length: 9 }, (_, i) => pips.includes(i + 1) ? `<span class="pip"></span>` : `<span></span>`).join("");
-    }
-
-    function renderBoard(step = null) {
-      const grid = document.getElementById("boardGrid");
-      const center = document.getElementById("boardCenter");
-      grid.querySelectorAll(".tile").forEach((el) => el.remove());
-      TILES.forEach((t) => {
-        const { r, c } = gridPos(t.id);
-        const el = document.createElement("div");
-        el.className = "tile"; el.dataset.tileId = String(t.id);
-        el.style.gridRow = r; el.style.gridColumn = c;
-        if ([0, 10, 20, 30].includes(t.id)) el.classList.add("tile-corner");
-        else if (t.type === "key") el.classList.add("tile-key");
-        else if (t.history) el.classList.add("tile-history");
-        else if (t.type) el.classList.add("tile-special");
-        if (step === t.id) el.classList.add("tile-step");
-        if (selectingTravel && t.id !== 30) el.classList.add("tile-selectable");
-        const oid = state ? ownerOf(t.id) : null;
-        const owner = (oid != null && state.players[oid]) ? state.players[oid] : null;
-        if (owner) { el.style.borderColor = owner.color; el.style.boxShadow = `inset 0 0 0 2px ${owner.color}`; }
-        const b = state ? bldOf(t.id) : null;
-        const bIcons = b ? `${b.villa ? "🏠" : ""}${b.building ? "🏢" : ""}${b.hotel ? "🏨" : ""}` : "";
-        const tag = owner ? `<span class="owner-badge" style="background:${owner.color}">${owner.shortTag}</span>` : "";
-        const sub = owner ? (bIcons || "소유") : (t.price ? `${t.price}만` : (t.type === "key" ? "🔑" : ""));
-        el.innerHTML = `<div class="tile-top"><span class="tile-id">${t.id}</span>${tag}</div><div class="tile-name">${t.name}</div><div class="tile-sub">${sub}</div><div class="tile-tokens" id="tok_${t.id}"></div>`;
-        grid.insertBefore(el, center);
-      });
-      if (state) {
-        state.players.forEach((p, i) => {
-          if (p.bankrupt || (state.mode === "PVP" && !p.occupied)) return;
-          const box = document.getElementById(`tok_${p.pos}`);
-          if (box) box.innerHTML += `<span class="token" style="background:${p.color}">${i + 1}</span>`;
-        });
-      }
-    }
+    function openModal(id) { document.getElementById(id)?.classList.add("is-open"); }
+    function closeModal(id) { document.getElementById(id)?.classList.remove("is-open"); }
 
     function askModal(title, html, buttons) {
       return new Promise((resolve) => {
@@ -625,74 +653,570 @@
         footer.innerHTML = "";
         buttons.forEach((b) => {
           const btn = document.createElement("button");
-          btn.type = "button"; btn.className = b.cls || "px-3 py-1.5 rounded-lg bg-slate-700 text-xs font-bold"; btn.textContent = b.label;
-          btn.onclick = () => { closeModal("actionModal"); const r = modalResolve; modalResolve = null; r(b.value); };
+          btn.type = "button";
+          btn.className = b.cls || "px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold";
+          btn.textContent = b.label;
+          btn.addEventListener("click", () => {
+            closeModal("actionModal");
+            const r = modalResolve;
+            modalResolve = null;
+            r(b.value);
+          });
           footer.appendChild(btn);
         });
         openModal("actionModal");
       });
     }
 
+    function closeActionModal() {
+      closeModal("actionModal");
+      if (modalResolve) {
+        const r = modalResolve;
+        modalResolve = null;
+        r(null);
+      }
+    }
+
+    function renderDie(el, value) {
+      if (!el) return;
+      const val = Math.max(1, Math.min(6, Number(value) || 1));
+      el.classList.toggle("is-one", val === 1);
+      const pips = PIP_MAP[val];
+      let html = "";
+      for (let i = 1; i <= 9; i++) html += pips.includes(i) ? `<span class="pip"></span>` : `<span></span>`;
+      el.innerHTML = html;
+    }
+
+    async function animateDiceRoll(final1, final2) {
+      const d1 = document.getElementById("die1");
+      const d2 = document.getElementById("die2");
+      d1.classList.remove("rolling"); d2.classList.remove("rolling");
+      void d1.offsetWidth;
+      d1.classList.add("rolling"); d2.classList.add("rolling");
+      const start = Date.now();
+      while (Date.now() - start < 550) {
+        renderDie(d1, 1 + Math.floor(Math.random() * 6));
+        renderDie(d2, 1 + Math.floor(Math.random() * 6));
+        await sleep(75);
+      }
+      renderDie(d1, final1); renderDie(d2, final2);
+      d1.classList.remove("rolling"); d2.classList.remove("rolling");
+    }
+
     function showGoldenKeyFlip(card) {
       return new Promise((resolve) => {
-        const icon = card.kind.startsWith("move") || card.kind === "go_island" || card.kind === "lap_bonus" ? "✈️" : card.kind === "gain" ? "💰" : card.kind === "pay" ? "🧾" : "🎫";
-        document.getElementById("modalTitle").textContent = "🔑 황금열쇠 3D 뽑기!";
-        document.getElementById("modalBody").innerHTML = `<div class="gk-stage"><div id="gkCard" class="gk-card shaking"><div class="gk-face gk-back"><div class="gk-sparkle" style="font-size:42px;">🗝️</div><div class="text-sm font-black tracking-widest mt-1">GOLDEN KEY</div><div class="text-[11px] opacity-90 mt-1">카드를 눌러 뒤집어 보세요</div></div><div class="gk-face gk-front"><span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-300/40">#${card.id}</span><div class="gk-sparkle text-2xl leading-none">${icon}</div><div class="text-[15px] font-black text-amber-300">${card.title}</div><div class="text-xs text-slate-200 leading-snug">${card.text}</div></div></div><div id="gkHint" class="text-[11px] text-amber-200/90">0.75초 후 3D 자동 뒤집기</div></div>`;
-        const footer = document.getElementById("modalFooter"); footer.innerHTML = "";
+        const icon = card.kind.startsWith("move") || card.kind === "go_island" || card.kind === "lap_bonus" || card.kind === "fire_sale" ? "✈️"
+          : card.kind === "gain" || card.kind === "birthday" ? "💰"
+          : card.kind === "tax" || card.kind === "pay" ? "🧾" : "🎫";
+        document.getElementById("modalTitle").textContent = "🔑 황금열쇠 뽑기!";
+        document.getElementById("modalBody").innerHTML = `
+          <div class="gk-stage">
+            <div id="gkCard" class="gk-card shaking" title="클릭해서 뒤집기">
+              <div class="gk-face gk-back">
+                <div style="font-size:40px;">🗝️</div>
+                <div class="text-sm font-black tracking-widest mt-1">GOLDEN KEY</div>
+                <div class="text-[11px] opacity-90 mt-1">카드를 눌러 공개하세요</div>
+              </div>
+              <div class="gk-face gk-front">
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-300/40">#${card.id}</span>
+                <div class="text-2xl leading-none">${icon}</div>
+                <div class="text-[15px] font-black text-amber-300">${card.title}</div>
+                <div class="text-xs text-slate-200 leading-snug">${card.text}</div>
+              </div>
+            </div>
+            <div id="gkHint" class="text-[11px] text-amber-200/90">0.9초 후 자동 공개</div>
+          </div>
+        `;
+        const footer = document.getElementById("modalFooter");
+        footer.innerHTML = "";
         const okBtn = document.createElement("button");
-        okBtn.type = "button"; okBtn.className = "px-4 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black"; okBtn.textContent = "확인"; okBtn.disabled = true;
+        okBtn.type = "button";
+        okBtn.className = "px-4 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black";
+        okBtn.textContent = "확인";
+        okBtn.disabled = true;
         footer.appendChild(okBtn);
-        let flipped = false, done = false;
-        const cardEl = document.getElementById("gkCard"), hintEl = document.getElementById("gkHint");
-        const reveal = () => { if (flipped) return; flipped = true; clearTimeout(autoTimer); cardEl?.classList.remove("shaking"); requestAnimationFrame(() => cardEl?.classList.add("flipped")); if (hintEl) hintEl.textContent = "✨ 공개 완료!"; okBtn.disabled = false; };
-        const autoTimer = setTimeout(reveal, 750);
+
+        let flipped = false;
+        const cardEl = document.getElementById("gkCard");
+        const hintEl = document.getElementById("gkHint");
+        const reveal = () => {
+          if (flipped) return;
+          flipped = true;
+          clearTimeout(autoTimer);
+          cardEl?.classList.remove("shaking");
+          cardEl?.classList.add("flipped");
+          if (hintEl) hintEl.textContent = "공개 완료!";
+          okBtn.disabled = false;
+        };
+        const autoTimer = setTimeout(reveal, 900);
         cardEl?.addEventListener("click", reveal);
-        const finish = () => { if (done) return; done = true; clearTimeout(autoTimer); modalResolve = null; closeModal("actionModal"); resolve(true); };
-        modalResolve = finish; okBtn.addEventListener("click", finish); openModal("actionModal");
+
+        modalResolve = resolve;
+        okBtn.addEventListener("click", () => {
+          clearTimeout(autoTimer);
+          closeModal("actionModal");
+          const r = modalResolve;
+          modalResolve = null;
+          r(true);
+        });
+        openModal("actionModal");
       });
     }
 
-    function startOffline(forced = null) {
+    function normalizeMaps() {
+      if (!state) return;
+      if (!Array.isArray(state.logs)) state.logs = [];
+      if (!Array.isArray(state.players)) state.players = [];
+      if (!state.owners || typeof state.owners !== "object") state.owners = {};
+      if (!state.buildings || typeof state.buildings !== "object") state.buildings = {};
+      for (let i = 0; i < 40; i++) {
+        const k = String(i);
+        const o = state.owners[k];
+        state.owners[k] = (o === null || o === undefined || o === "") ? null : Number(o);
+        const b = state.buildings[k] || {};
+        state.buildings[k] = { villa: Boolean(b.villa), building: Boolean(b.building), hotel: Boolean(b.hotel) };
+      }
+      state.players.forEach((p) => {
+        if (p.connStatus === undefined) p.connStatus = p.bankrupt ? "eliminated" : "online";
+        if (p.disconnectedAt === undefined) p.disconnectedAt = null;
+      });
+    }
+    const getOwnerId = (id) => (normalizeMaps(), state.owners[String(id)]);
+    const getBld = (id) => (normalizeMaps(), state.buildings[String(id)]);
+    function setOwner(id, playerId) {
+      normalizeMaps();
+      const k = String(id);
+      if (playerId === null || playerId === undefined) {
+        state.owners[k] = null;
+        state.buildings[k] = { villa: false, building: false, hotel: false };
+      } else {
+        state.owners[k] = Number(playerId);
+      }
+    }
+
+    function gridPos(id) {
+      if (id <= 10) return { r: 11, c: 11 - id };
+      if (id <= 20) return { r: 11 - (id - 10), c: 1 };
+      if (id <= 30) return { r: 1, c: 1 + (id - 20) };
+      return { r: 1 + (id - 30), c: 11 };
+    }
+
+    function renderBoard(stepHighlight = null) {
+      const grid = document.getElementById("boardGrid");
+      const center = document.getElementById("boardCenter");
+      if (!grid || !center) return;
+      grid.querySelectorAll(".tile").forEach((el) => el.remove());
+
+      TILES.forEach((tile) => {
+        const { r, c } = gridPos(tile.id);
+        const el = document.createElement("div");
+        el.className = "tile";
+        el.dataset.tileId = String(tile.id);
+        el.style.gridRow = r; el.style.gridColumn = c;
+        if ([0, 10, 20, 30].includes(tile.id)) el.classList.add("tile-corner");
+        else if (tile.type === "key") el.classList.add("tile-key");
+        else if (tile.history) el.classList.add("tile-history");
+        else if (tile.type) el.classList.add("tile-special");
+        if (stepHighlight === tile.id) el.classList.add("tile-step");
+        if (selectingTravel && tile.id !== 30) el.classList.add("tile-selectable");
+
+        const ownerId = state ? getOwnerId(tile.id) : null;
+        const owner = (ownerId !== null && state.players[ownerId]) ? state.players[ownerId] : null;
+        if (owner) { el.style.borderColor = owner.color; el.style.boxShadow = `inset 0 0 0 2px ${owner.color}`; }
+
+        const b = state ? getBld(tile.id) : null;
+        const bIcons = b ? `${b.villa ? "🏠" : ""}${b.building ? "🏢" : ""}${b.hotel ? "🏨" : ""}` : "";
+        const ownerTag = owner ? `<span class="owner-badge" style="background:${owner.color}">${owner.shortTag || owner.name.slice(0, 3)}</span>` : "";
+        const sub = owner ? (bIcons || "소유됨") : (tile.price ? `${tile.price}만` : (tile.type === "key" ? "🔑" : ""));
+
+        el.innerHTML = `<div class="tile-top"><span class="tile-id">${tile.id}</span>${ownerTag}</div><div class="tile-name">${tile.name}</div><div class="tile-sub">${sub}</div><div class="tile-tokens" id="tok_${tile.id}"></div>`;
+        grid.insertBefore(el, center);
+      });
+
+      if (state) {
+        state.players.forEach((p, idx) => {
+          if (p.bankrupt) return;
+          const box = document.getElementById(`tok_${p.pos}`);
+          if (!box) return;
+          const tok = document.createElement("span");
+          tok.className = "token"; tok.style.background = p.color; tok.textContent = String(idx + 1);
+          box.appendChild(tok);
+        });
+      }
+    }
+
+    async function initFirebase() {
+      if (!fbConfig?.databaseURL) return null;
+      if (fbDb) return fbDb;
+      try {
+        const cfg = {
+          apiKey: fbConfig.apiKey || DEFAULT_FB_CONFIG.apiKey,
+          authDomain: fbConfig.authDomain || DEFAULT_FB_CONFIG.authDomain,
+          databaseURL: fbConfig.databaseURL.replace(/\/+$/, ""),
+          projectId: fbConfig.projectId || DEFAULT_FB_CONFIG.projectId,
+          appId: fbConfig.appId || DEFAULT_FB_CONFIG.appId
+        };
+        const appName = "bm_rtdb_main";
+        const existing = getApps().find((a) => a.name === appName);
+        if (existing) {
+          fbApp = existing;
+        } else {
+          fbApp = initializeApp(cfg, appName);
+        }
+        fbDb = getDatabase(fbApp);
+        return fbDb;
+      } catch (err) {
+        console.warn("Firebase init error:", err);
+        return null;
+      }
+    }
+
+    async function bindDisconnect(code, playerId) {
+      const db = await initFirebase();
+      if (!db || !code) return;
+      try {
+        const presRef = ref(db, `rooms/${code}/presence/${playerId}`);
+        await set(presRef, { online: true, clientId, updatedAt: Date.now() });
+        onDisconnect(presRef).update({
+          online: false,
+          clientId,
+          disconnectedAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.warn("onDisconnect bind error:", err);
+      }
+    }
+
+    async function startTransport(code) {
+      stopSync();
+      if (transport === "bc" && "BroadcastChannel" in window) {
+        bc = new BroadcastChannel("bm_room_" + code);
+        bc.onmessage = (ev) => {
+          const incoming = ev.data?.state;
+          if (!incoming || isBusy) return;
+          if (state && (incoming.revision || 0) < (state.revision || 0)) return;
+          state = incoming;
+          normalizeMaps();
+          syncUI();
+        };
+      } else if (transport === "firebase") {
+        const db = await initFirebase();
+        if (!db) return;
+        const roomRef = ref(db, `rooms/${code}`);
+        fbUnsub = onValue(roomRef, (snap) => {
+          if (!snap.exists() || isBusy) return;
+          const incoming = snap.val();
+          if (state && (incoming.revision || 0) < (state.revision || 0)) return;
+          state = incoming;
+          normalizeMaps();
+          syncUI();
+        });
+      }
+    }
+
+    async function pushState() {
+      if (!state) return;
+      state.revision = (state.revision || 0) + 1;
+      state.updatedAt = Date.now();
+      state.turnStartedAt = state.turnStartedAt || Date.now();
+      normalizeMaps();
+      syncUI();
+      if (transport === "bc" && bc) {
+        bc.postMessage({ state });
+      } else if (transport === "firebase" && roomCode) {
+        const db = await initFirebase();
+        if (db) {
+          try {
+            await runTransaction(ref(db, `rooms/${roomCode}`), (cur) => {
+              if (!cur) return state;
+              if ((cur.revision || 0) > state.revision) return cur;
+              return state;
+            });
+          } catch (err) {
+            console.warn("RTDB push error:", err);
+          }
+        }
+      }
+    }
+
+    function advanceTurnInGame(game) {
+      const total = game.players.length;
+      if (!total) return;
+      let next = (game.turnIndex + 1) % total;
+      let guard = 0;
+      while (game.players[next]?.bankrupt && guard < total) {
+        next = (next + 1) % total;
+        guard++;
+      }
+      if (next <= game.turnIndex) game.turnCount = (game.turnCount || 1) + 1;
+      game.turnIndex = next;
+      game.turnStartedAt = Date.now();
+    }
+
+    async function settleGraceAndStuckTurns() {
+      if (!state || !state.started || state.phase !== "playing" || isBusy) return;
+      if (transport !== "firebase" || !roomCode) return;
+      const db = await initFirebase();
+      if (!db) return;
+
+      const now = Date.now();
+      await runTransaction(ref(db, `rooms/${roomCode}`), (cur) => {
+        if (!cur || !cur.started || cur.phase !== "playing") return cur;
+        cur.players = cur.players || [];
+        cur.logs = cur.logs || [];
+        let changed = false;
+
+        cur.players.forEach((p) => {
+          if (!p || p.isAI || p.bankrupt) return;
+          if (p.connStatus === "disconnected" && p.disconnectedAt && (now - p.disconnectedAt > GRACE_MS)) {
+            p.bankrupt = true;
+            p.connStatus = "eliminated";
+            p.money = -999999;
+            cur.logs.push(`⏱️ ${p.name} 75초 유예 만료 — 자동 꼴찌 정산`);
+            changed = true;
+          }
+        });
+
+        const alive = cur.players.filter((p) => !p.bankrupt);
+        if (alive.length === 1) {
+          cur.phase = "finished";
+          cur.logs.push(`🏆 ${alive[0].name} 최종 승리!`);
+          changed = true;
+        } else {
+          const owner = cur.players[cur.turnIndex];
+          const stuck = !owner || owner.bankrupt || (cur.turnStartedAt && now - cur.turnStartedAt > STUCK_TURN_MS && owner.connStatus === "disconnected");
+          if (stuck) {
+            advanceTurnInGame(cur);
+            changed = true;
+          }
+        }
+
+        if (changed) {
+          cur.revision = (cur.revision || 0) + 1;
+          cur.updatedAt = now;
+        }
+        return cur;
+      }).catch(() => {});
+    }
+
+    function makePlayers(configs) {
+      const startMoney = configs.length === 2 ? 586 : 293;
+      return configs.map((c, idx) => ({
+        id: idx, clientId: c.clientId || null, name: c.name, shortTag: c.isAI ? `AI${idx}` : `P${idx + 1}`,
+        isAI: Boolean(c.isAI), color: COLORS[idx % COLORS.length], pos: 0, money: startMoney,
+        laps: 0, islandTurns: 0, pendingTravel: false, doubles: 0, bankrupt: false,
+        connStatus: "online", disconnectedAt: null, passCards: 0, escapeCards: 0
+      }));
+    }
+
+    function startOfflineGame(forcedMode = null) {
       clearTimeout(aiTimer);
-      isBusy = false; selectingTravel = false; roomCode = "";
-      document.getElementById("roomControls").classList.add("hidden");
-      document.getElementById("roomActiveBar").classList.add("hidden");
-      document.getElementById("syncBadge").textContent = "오프라인/AI";
-      const mode = forced || "ai4";
-      document.getElementById("modeSelect").value = mode;
+      stopSync();
+      closeActionModal();
+      isBusy = false; selectingTravel = false; roomCode = null;
+      const modeSelect = document.getElementById("modeSelect");
+      const mode = forcedMode || modeSelect.value;
+      modeSelect.value = mode;
+      transport = mode === "bc" ? "bc" : mode === "firebase" ? "firebase" : "offline";
       const name = (document.getElementById("playerNameInput").value || "플레이어1").trim();
-      const bots = mode === "ai2" ? 1 : 3;
-      const m = bots === 1 ? 586 : 293;
-      const cfgs = [{ name, isAI: false }, ...Array.from({ length: bots }, (_, i) => ({ name: `AI${i + 1}`, isAI: true }))];
-      state = { mode: "AI", started: true, phase: "playing", revision: 1, turnCount: 1, turnIndex: 0, welfare: 0, dice: [1, 1], players: cfgs.map((c, i) => ({ id: i, name: c.name, shortTag: c.isAI ? `AI${i}` : `P${i + 1}`, isAI: !!c.isAI, occupied: true, color: COLORS[i % 4], pos: 0, money: m, laps: 0, islandTurns: 0, pendingTravel: false, doubles: 0, bankrupt: false, passCards: 0, escapeCards: 0 })), owners: {}, buildings: {}, logs: [`AI 게임 시작 (${cfgs.length}인)`] };
-      norm();
-      document.getElementById("roomChip").textContent = mode === "ai2" ? "AI 1v1" : "AI 4인";
-      closeModal("lobbyOverlay");
+      saveSession(name, "");
+      const botCount = mode === "ai2" ? 1 : 3;
+      const configs = [{ name, isAI: false, clientId }];
+      for (let i = 1; i <= botCount; i++) configs.push({ name: `AI${i}`, isAI: true });
+
+      myPlayerId = 0;
+      document.getElementById("roomActiveBar").classList.add("hidden");
+      document.getElementById("roomChip").textContent = mode === "ai2" ? "AI 1v1" : mode === "ai4" ? "AI 4인" : transport.toUpperCase();
+      document.getElementById("syncBadge").textContent = transport === "firebase" ? "Firebase RTDB" : transport === "bc" ? "BroadcastChannel" : "오프라인/AI";
+
+      state = {
+        mode: "AI", started: true, phase: "playing", revision: 1, turnCount: 1, turnIndex: 0,
+        turnStartedAt: Date.now(), welfare: 0, dice: [1, 1], players: makePlayers(configs), owners: {}, buildings: {},
+        logs: [`게임 시작 (${configs.length}인 · 초기자금 ${configs.length === 2 ? 586 : 293}만 원)`]
+      };
+      normalizeMaps();
+      closeLobby();
       syncUI();
     }
 
-    const canAct = () => {
-      if (!state || !state.started || state.phase !== "playing") return false;
-      const cur = state.players[state.turnIndex];
-      if (!cur || cur.bankrupt) return false;
-      if (state.mode === "PVP") return cur.occupied && cur.clientId === CLIENT_ID;
-      return true;
-    };
-    const sendIsland = (p) => { p.pos = 10; p.islandTurns = 3; p.doubles = 0; p.pendingTravel = false; };
-    function nextTurn() {
-      const n = state.players.length;
-      let i = (state.turnIndex + 1) % n, g = 0;
-      while ((!state.players[i]?.occupied || state.players[i]?.bankrupt) && g++ < n) i = (i + 1) % n;
-      if (i <= state.turnIndex) state.turnCount += 1;
-      state.turnIndex = i;
+    function genCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
     }
 
-    async function moveSteps(p, steps, salary) {
+    async function createRoom() {
+      const mode = document.getElementById("modeSelect").value;
+      transport = mode === "firebase" ? "firebase" : "bc";
+      if (transport === "firebase" && !fbConfig?.databaseURL) { openModal("fbModal"); toast("Firebase databaseURL을 입력하세요."); return; }
+
+      roomCode = genCode();
+      myPlayerId = 0;
+      const maxPlayers = Number(document.getElementById("maxPlayersSelect").value || 4);
+      const name = (document.getElementById("playerNameInput").value || "방장").trim();
+      saveSession(name, roomCode);
+
+      state = {
+        mode: "PVP", roomCode, maxPlayers, hostClientId: clientId, started: false, phase: "lobby",
+        revision: 1, turnCount: 1, turnIndex: 0, turnStartedAt: Date.now(), welfare: 0, dice: [1, 1],
+        players: makePlayers([{ name, isAI: false, clientId }]), owners: {}, buildings: {},
+        logs: [`방 [${roomCode}] 생성 (최대 ${maxPlayers}인)`]
+      };
+      normalizeMaps();
+      await startTransport(roomCode);
+      if (transport === "firebase") await bindDisconnect(roomCode, 0);
+      await pushState();
+
+      document.getElementById("roomActiveBar").classList.remove("hidden");
+      document.getElementById("roomCodeText").textContent = roomCode;
+      document.getElementById("startPvpBtn").classList.remove("hidden");
+      document.getElementById("roomChip").textContent = `방 ${roomCode}`;
+      closeLobby();
+      toast(`방 [${roomCode}] 생성!`);
+    }
+
+    async function joinRoom() {
+      const mode = document.getElementById("modeSelect").value;
+      transport = mode === "firebase" ? "firebase" : "bc";
+      const code = (document.getElementById("roomCodeInput").value || "").trim().toUpperCase();
+      const name = (document.getElementById("playerNameInput").value || "참가자").trim();
+      if (code.length < 4) { toast("방 코드를 입력하세요."); return; }
+
+      roomCode = code;
+      saveSession(name, roomCode);
+      await startTransport(code);
+
+      if (transport === "firebase") {
+        const db = await initFirebase();
+        if (!db) { openModal("fbModal"); toast("Firebase 연결을 확인하세요."); return; }
+        const snap = await get(ref(db, `rooms/${code}`));
+        if (!snap.exists()) { toast("존재하지 않는 방입니다."); return; }
+        const room = snap.val();
+        room.players = room.players || [];
+
+        const existingIdx = room.players.findIndex((p) => p && p.clientId === clientId);
+        if (existingIdx >= 0) {
+          room.players[existingIdx].connStatus = "online";
+          room.players[existingIdx].disconnectedAt = null;
+          room.players[existingIdx].name = name;
+          room.revision = (room.revision || 0) + 1;
+          await set(ref(db, `rooms/${code}`), room);
+          myPlayerId = existingIdx;
+          await bindDisconnect(code, existingIdx);
+          toast("기존 세션으로 재접속했습니다!");
+        } else if (!room.started && room.players.length < (room.maxPlayers || 4)) {
+          const idx = room.players.length;
+          room.players.push({
+            id: idx, clientId, name, shortTag: `P${idx + 1}`, isAI: false, color: COLORS[idx % COLORS.length],
+            pos: 0, money: 293, laps: 0, islandTurns: 0, pendingTravel: false, doubles: 0, bankrupt: false,
+            connStatus: "online", disconnectedAt: null, passCards: 0, escapeCards: 0
+          });
+          room.revision = (room.revision || 0) + 1;
+          room.logs = [...(room.logs || []), `${name} 입장`];
+          await set(ref(db, `rooms/${code}`), room);
+          myPlayerId = idx;
+          await bindDisconnect(code, idx);
+        }
+        state = room;
+        normalizeMaps();
+      } else {
+        toast("BroadcastChannel은 같은 브라우저 탭에서 방장 생성 후 동기화됩니다.");
+      }
+
+      document.getElementById("roomActiveBar").classList.remove("hidden");
+      document.getElementById("roomCodeText").textContent = code;
+      document.getElementById("startPvpBtn").classList.toggle("hidden", state?.hostClientId !== clientId);
+      document.getElementById("roomChip").textContent = `방 ${code}`;
+      closeLobby();
+      syncUI();
+    }
+
+    async function startPvp() {
+      if (!state || state.hostClientId !== clientId) return;
+      const startMoney = state.players.length === 2 ? 586 : 293;
+      state.players.forEach((p) => { p.money = startMoney; });
+      state.started = true;
+      state.phase = "playing";
+      state.turnStartedAt = Date.now();
+      state.logs.push(`PvP 시작! (${state.players.length}인 · ${startMoney}만 원)`);
+      document.getElementById("startPvpBtn").classList.add("hidden");
+      await pushState();
+    }
+
+    function canAct() {
+      if (!state || !state.started || state.phase !== "playing") return false;
+      const p = state.players[state.turnIndex];
+      if (!p || p.bankrupt) return false;
+      if (p.isAI) return state.mode === "AI";
+      if (transport !== "offline") return p.clientId === clientId;
+      return true;
+    }
+
+    function sendToIsland(p) { p.pos = 10; p.islandTurns = 3; p.doubles = 0; p.pendingTravel = false; }
+
+    function advanceTurn() {
+      advanceTurnInGame(state);
+    }
+
+    async function rollDice() {
+      if (isBusy || !canAct()) return;
+      const p = state.players[state.turnIndex];
+      if (p.pendingTravel) {
+        if (p.isAI) await doSpaceTravel(Math.floor(Math.random() * 40));
+        else { selectingTravel = true; renderBoard(); toast("이동할 칸을 클릭하세요!"); }
+        return;
+      }
+
+      isBusy = true;
+      syncUI();
+      try {
+        const d1 = 1 + Math.floor(Math.random() * 6);
+        const d2 = 1 + Math.floor(Math.random() * 6);
+        const isDouble = d1 === d2;
+        state.dice = [d1, d2];
+        await animateDiceRoll(d1, d2);
+        state.logs.push(`🎲 ${p.name} ${d1}+${d2}=${d1 + d2}${isDouble ? " (더블)" : ""}`);
+        await sleep(200);
+
+        if ((p.islandTurns || 0) > 0) {
+          if (isDouble) {
+            p.islandTurns = 0; p.doubles = 0;
+            state.logs.push(`🎉 ${p.name} 더블 탈출!`);
+            await moveSteps(p, d1 + d2, true);
+            if (state.phase === "playing" && !p.bankrupt) advanceTurn();
+          } else {
+            p.islandTurns = Math.max(0, p.islandTurns - 1);
+            state.logs.push(`🏝️ ${p.name} 무인도 휴식 (${p.islandTurns}턴 남음)`);
+            advanceTurn();
+          }
+          return;
+        }
+
+        if (isDouble) {
+          p.doubles += 1;
+          if (p.doubles >= 3) { sendToIsland(p); advanceTurn(); return; }
+        } else {
+          p.doubles = 0;
+        }
+
+        await moveSteps(p, d1 + d2, true);
+        if (state.phase === "playing") {
+          if (isDouble && p.islandTurns === 0 && !p.bankrupt) toast("더블! 한 번 더!");
+          else advanceTurn();
+        }
+      } finally {
+        isBusy = false;
+        await pushState();
+      }
+    }
+
+    async function moveSteps(p, steps, allowSalary) {
       const dir = steps >= 0 ? 1 : -1;
       for (let i = 0; i < Math.abs(steps); i++) {
         const next = (p.pos + dir + 40) % 40;
-        if (dir === 1 && salary && next === 0) { p.money += 20; p.laps += 1; state.logs.push(`💰 ${p.name} 월급 +20만`); }
-        p.pos = next; renderBoard(next); await sleep(220);
+        if (dir === 1 && allowSalary && next === 0) { p.money += 20; p.laps += 1; state.logs.push(`💰 ${p.name} 월급 +20만`); }
+        p.pos = next;
+        renderBoard(next);
+        await sleep(320);
       }
       renderBoard();
       await resolveTile(p, p.pos);
@@ -701,151 +1225,313 @@
     async function resolveTile(p, id) {
       const t = TILES[id];
       if (id === 0) return;
-      if (t.type === "island") { sendIsland(p); return; }
-      if (t.type === "welfare_pay") { p.money -= 15; state.welfare += 15; return; }
+      if (t.type === "island") { sendToIsland(p); state.logs.push(`🏝️ ${p.name} 무인도 도착`); return; }
+      if (t.type === "welfare_pay") { p.money -= 15; state.welfare += 15; if (p.money < 0) await bankruptPlayer(p, null); return; }
       if (t.type === "welfare_claim") { p.money += state.welfare; state.welfare = 0; return; }
       if (t.type === "space_travel") { p.pendingTravel = true; return; }
-      if (t.type === "key") {
-        const c = GOLDEN_KEYS[Math.floor(Math.random() * GOLDEN_KEYS.length)];
-        state.logs.push(`🔑 ${p.name} [${c.title}]`);
-        await showGoldenKeyFlip(c);
-        if (c.kind === "move_to") { p.pos = c.target; renderBoard(c.target); await resolveTile(p, c.target); }
-        else if (c.kind === "move_start") { p.pos = 0; p.money += 20; renderBoard(0); }
-        else if (c.kind === "lap_bonus") p.money += 35;
-        else if (c.kind === "go_island") { sendIsland(p); renderBoard(10); }
-        else if (c.kind === "gain") p.money += c.amount;
-        else if (c.kind === "pay") p.money -= c.amount;
-        else if (c.kind === "keep_pass") p.passCards += 1;
-        else if (c.kind === "keep_escape") p.escapeCards += 1;
-        return;
-      }
-      const oid = ownerOf(id);
-      if (oid == null) {
-        if (p.isAI) { if (p.money >= t.price + 20) { p.money -= t.price; setOwner(id, p.id); state.logs.push(`👑 ${p.name} ${t.name} 매입`); } }
-        else {
-          const ok = await askModal(`${t.name} 매입`, `<p>가격 ${t.price}만 · 보유 ${fmt(p.money)}</p>`, p.money >= t.price ? [{ label: "구매", value: true, cls: "px-3 py-1.5 rounded bg-amber-400 text-slate-950 text-xs font-black" }, { label: "패스", value: false }] : [{ label: "확인", value: false }]);
+      if (t.type === "key") { await drawGoldenKey(p); return; }
+
+      const ownerId = getOwnerId(id);
+      if (ownerId === null) {
+        if (p.isAI) {
+          if (p.money >= t.price + 20) { p.money -= t.price; setOwner(id, p.id); state.logs.push(`👑 ${p.name} ${t.name} 매입`); }
+        } else {
+          const ok = await askModal(`${t.name} 매입`, `<p>땅값 <strong>${t.price}만</strong> · 현금 <strong>${fmt(p.money)}원</strong></p>`,
+            p.money >= t.price ? [{ label: "구매", value: true, cls: "px-4 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black" }, { label: "패스", value: false }] : [{ label: "부족", value: false }]);
           if (ok) { p.money -= t.price; setOwner(id, p.id); state.logs.push(`👑 ${p.name} ${t.name} 매입`); }
         }
         return;
       }
-      if (oid === p.id) {
-        if (t.noBuild) return;
-        const b = bldOf(id), opts = [];
-        if (!b.villa && p.money >= t.build) opts.push({ k: "villa", label: `🏠 별장 ${t.build}만`, cost: t.build });
-        if (!b.building && p.money >= t.build * 2) opts.push({ k: "building", label: `🏢 빌딩 ${t.build * 2}만`, cost: t.build * 2 });
-        if (!b.hotel && p.money >= t.build * 3) opts.push({ k: "hotel", label: `🏨 호텔 ${t.build * 3}만`, cost: t.build * 3 });
+
+      if (ownerId === p.id) {
+        if (t.noBuild) {
+          if (!p.isAI) await askModal(`${t.name} (내 땅)`, "<p class='text-xs'>건설 불가 지역입니다.</p>", [{ label: "확인", value: true, cls: "px-4 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black" }]);
+          return;
+        }
+        const b = getBld(id);
+        const opts = [];
+        if (!b.villa && p.money >= t.build) opts.push({ k: "villa", label: `별장 ${t.build}만`, cost: t.build });
+        if (!b.building && p.money >= t.build * 2) opts.push({ k: "building", label: `빌딩 ${t.build * 2}만`, cost: t.build * 2 });
+        if (!b.hotel && p.money >= t.build * 3) opts.push({ k: "hotel", label: `호텔 ${t.build * 3}만`, cost: t.build * 3 });
         if (!opts.length) return;
         if (p.isAI) {
           const pick = opts[opts.length - 1];
-          if (p.money >= pick.cost + 25) { p.money -= pick.cost; state.buildings[String(id)][pick.k] = true; state.logs.push(`🏗️ ${p.name} ${t.name} ${pick.label}`); }
+          if (p.money >= pick.cost + 25) { p.money -= pick.cost; state.buildings[String(id)][pick.k] = true; }
         } else {
-          const pick = await askModal(`🏗️ ${t.name} 증축`, `<p class="text-xs">보유 ${fmt(p.money)} · 별장 ${b.villa ? "✅" : "⬜"} · 빌딩 ${b.building ? "✅" : "⬜"} · 호텔 ${b.hotel ? "✅" : "⬜"}</p>`, [...opts.map((o) => ({ label: o.label, value: o, cls: "px-3 py-1.5 rounded bg-emerald-400 text-slate-950 text-xs font-black" })), { label: "취소", value: null }]);
-          if (pick) { p.money -= pick.cost; state.buildings[String(id)][pick.k] = true; state.logs.push(`🏗️ ${p.name} ${t.name} ${pick.label}`); }
+          const pick = await askModal(`🏗️ ${t.name} 증축`, `<p class="text-xs">별장 ${b.villa ? "✅" : "⬜"} · 빌딩 ${b.building ? "✅" : "⬜"} · 호텔 ${b.hotel ? "✅" : "⬜"}</p>`,
+            [...opts.map((o) => ({ label: o.label, value: o, cls: "px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 text-xs font-black" })), { label: "취소", value: null }]);
+          if (pick) { p.money -= pick.cost; state.buildings[String(id)][pick.k] = true; }
         }
         return;
       }
-      const owner = state.players[oid];
+
+      const owner = state.players[ownerId];
       if (!owner || owner.bankrupt) return;
-      const b = bldOf(id), level = (b.villa ? 1 : 0) + (b.building ? 1 : 0) + (b.hotel ? 1 : 0);
+      const b = getBld(id);
+      const level = (b.villa ? 1 : 0) + (b.building ? 1 : 0) + (b.hotel ? 1 : 0);
       const toll = t.toll ? t.toll : (t.rents[Math.min(t.rents.length - 1, level + (b.hotel ? 1 : 0))] || t.rents[0]);
-      if (p.passCards > 0) { p.passCards -= 1; return; }
-      const pay = Math.min(p.money, toll);
-      p.money -= pay; owner.money += pay;
-      state.logs.push(`💸 ${p.name} → ${owner.name} ${fmt(pay)} (${t.name})`);
-      if (p.money <= 0) p.bankrupt = true;
+      if (p.passCards > 0) {
+        if (p.isAI) { p.passCards -= 1; return; }
+        const usePass = await askModal("🎫 우대권", `<p>${owner.name} 소유 ${t.name} 통행료 ${fmt(toll)}원 면제?</p>`,
+          [{ label: "사용", value: true, cls: "px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 text-xs font-black" }, { label: "지불", value: false }]);
+        if (usePass) { p.passCards -= 1; return; }
+      }
+      if (p.money >= toll) {
+        p.money -= toll; owner.money += toll;
+        state.logs.push(`💸 ${p.name} → ${owner.name} 통행료 ${fmt(toll)}원 (${t.name})`);
+      } else {
+        owner.money += Math.max(0, p.money); p.money = 0;
+        await bankruptPlayer(p, owner);
+      }
     }
 
-    async function rollDice() {
-      if (isBusy || !canAct()) return;
-      const p = state.players[state.turnIndex];
-      if (p.pendingTravel) {
-        if (p.isAI) { p.pendingTravel = false; p.pos = Math.floor(Math.random() * 40); nextTurn(); syncUI(); }
-        else { selectingTravel = true; renderBoard(); toast("이동할 칸을 클릭하세요!"); }
-        return;
-      }
-      isBusy = true; syncUI();
+    async function doSpaceTravel(targetId) {
+      isBusy = true;
       try {
-        const d1 = 1 + Math.floor(Math.random() * 6), d2 = 1 + Math.floor(Math.random() * 6), dbl = d1 === d2;
-        state.dice = [d1, d2];
-        const e1 = document.getElementById("die1"), e2 = document.getElementById("die2");
-        e1.classList.add("rolling"); e2.classList.add("rolling");
-        await sleep(480);
-        e1.classList.remove("rolling"); e2.classList.remove("rolling");
-        renderDie(e1, d1); renderDie(e2, d2);
-        state.logs.push(`🎲 ${p.name} ${d1}+${d2}=${d1 + d2}`);
-        if (p.islandTurns > 0) { if (dbl) { p.islandTurns = 0; await moveSteps(p, d1 + d2, true); nextTurn(); } else { p.islandTurns -= 1; nextTurn(); } }
-        else { await moveSteps(p, d1 + d2, true); if (!dbl || p.islandTurns > 0) nextTurn(); }
-        await pushRoomState();
-      } finally { isBusy = false; syncUI(); }
+        const p = state.players[state.turnIndex];
+        p.pendingTravel = false;
+        if (targetId < p.pos && targetId !== 10) { p.money += 20; p.laps += 1; }
+        p.pos = targetId; renderBoard(targetId);
+        await resolveTile(p, targetId);
+        if (state.phase === "playing") advanceTurn();
+      } finally { isBusy = false; await pushState(); }
+    }
+
+    async function drawGoldenKey(p) {
+      const card = GOLDEN_KEYS[Math.floor(Math.random() * GOLDEN_KEYS.length)];
+      state.logs.push(`🔑 ${p.name} [${card.title}]`);
+      if (!p.isAI) await showGoldenKeyFlip(card);
+      switch (card.kind) {
+        case "move_to": if (card.target < p.pos && card.target !== 10) { p.money += 20; p.laps += 1; } p.pos = card.target; renderBoard(card.target); await resolveTile(p, card.target); break;
+        case "move_start": p.pos = 0; p.money += 20; p.laps += 1; renderBoard(0); break;
+        case "lap_bonus": p.money += 35; p.laps += 1; break;
+        case "move_welfare": if (20 < p.pos) { p.money += 20; p.laps += 1; } p.pos = 20; renderBoard(20); await resolveTile(p, 20); break;
+        case "go_island": sendToIsland(p); renderBoard(10); break;
+        case "move_rel": await moveSteps(p, card.delta, false); break;
+        case "fire_sale": {
+          const owned = Object.keys(state.owners).map(Number).filter((id) => state.owners[String(id)] === p.id).sort((a, b) => (TILES[b].price || 0) - (TILES[a].price || 0));
+          if (owned.length) { p.money += Math.floor((TILES[owned[0]].price || 10) * 0.5); setOwner(owned[0], null); }
+          break;
+        }
+        case "gain": p.money += card.amount; break;
+        case "birthday": state.players.forEach((o) => { if (!o.bankrupt && o.id !== p.id) { const g = Math.min(card.amount, o.money); o.money -= g; p.money += g; } }); break;
+        case "tax": {
+          let tax = 0;
+          Object.keys(state.owners).forEach((k) => { if (state.owners[k] === p.id) { const b = state.buildings[k] || {}; tax += (b.villa ? card.rates.villa : 0) + (b.building ? card.rates.building : 0) + (b.hotel ? card.rates.hotel : 0); } });
+          p.money -= tax; if (p.money < 0) await bankruptPlayer(p, null); break;
+        }
+        case "pay": p.money -= card.amount; if (p.money < 0) await bankruptPlayer(p, null); break;
+        case "keep_pass": p.passCards += 1; break;
+        case "keep_escape": p.escapeCards += 1; break;
+      }
+    }
+
+    async function bankruptPlayer(p, creditor) {
+      p.bankrupt = true;
+      p.connStatus = "eliminated";
+      Object.keys(state.owners).forEach((k) => { if (state.owners[k] === p.id) setOwner(Number(k), creditor && !creditor.bankrupt ? creditor.id : null); });
+      const alive = state.players.filter((x) => !x.bankrupt);
+      if (alive.length === 1) {
+        state.phase = "finished";
+        await askModal("🏆 우승", `<p><strong>${alive[0].name}</strong> 승리 (${fmt(alive[0].money)}원)</p>`, [{ label: "새 게임", value: true, cls: "px-4 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black" }]);
+        startOfflineGame();
+      }
+    }
+
+    async function useEscape() {
+      if (!state || isBusy || !canAct()) return;
+      const p = state.players[state.turnIndex];
+      if (p.islandTurns > 0 && p.escapeCards > 0) { p.escapeCards -= 1; p.islandTurns = 0; await pushState(); }
     }
 
     function syncUI() {
       if (!state) return;
-      norm(); renderBoard();
+      normalizeMaps();
+      renderBoard();
       renderDie(document.getElementById("die1"), state.dice[0]);
       renderDie(document.getElementById("die2"), state.dice[1]);
       document.getElementById("welfareLabel").textContent = `${fmt(state.welfare)}원`;
-      document.getElementById("turnLabel").textContent = `${state.turnCount}턴 · ${state.mode}`;
+      document.getElementById("turnLabel").textContent = `${state.turnCount}턴 · ${state.mode === "PVP" ? "PvP" : "AI"}`;
       document.getElementById("revText").textContent = String(state.revision || 0);
-      const joined = state.players.filter((p) => p.occupied).length;
-      document.getElementById("slotText").textContent = `${joined}/${state.players.length}`;
+
       const cur = state.players[state.turnIndex] || state.players[0];
-      document.getElementById("turnBanner").textContent = state.mode === "PVP" && !state.started ? `대기 중 (${joined}/${state.players.length})` : `${cur.name} 차례`;
-      document.getElementById("rollBtn").disabled = !canAct() || isBusy;
-      document.getElementById("startPvpBtn").classList.toggle("hidden", !(state.mode === "PVP" && !state.started && mySlot === 0));
-      document.getElementById("playersList").innerHTML = state.players.map((p, i) => `<div class="p-2 rounded border ${i === state.turnIndex ? "border-amber-400 bg-amber-400/10" : "border-white/10 bg-slate-950/60"} ${p.bankrupt ? "opacity-45" : ""}"><div class="flex justify-between text-xs font-black"><span>${i + 1}. ${p.name}${p.clientId === CLIENT_ID ? " (나)" : ""}</span><span class="text-amber-300">${p.occupied ? fmt(p.money) : "빈 슬롯"}</span></div><div class="text-[10px] text-slate-400">${p.occupied ? `${TILES[p.pos].name}${p.islandTurns > 0 ? ` · 무인도(${p.islandTurns}턴)` : ""}` : "입장 대기"}</div></div>`).join("");
-      document.getElementById("logBox").innerHTML = state.logs.slice(-20).reverse().map((l) => `<div class="px-1.5 py-0.5 rounded bg-slate-950/60">${l}</div>`).join("");
+      const act = canAct();
+      document.getElementById("turnBanner").textContent = state.phase === "finished" ? "게임 종료" : `${cur.name} 차례${cur.isAI ? " (AI)" : ""}`;
+      document.getElementById("centerPrompt").textContent = cur.islandTurns > 0 ? `무인도 ${cur.islandTurns}턴 남음` : cur.pendingTravel ? "우주여행 칸 선택" : "주사위 굴리기";
+      document.getElementById("rollBtn").disabled = !act || isBusy;
+      document.getElementById("escapeBtn").classList.toggle("hidden", !(act && cur.islandTurns > 0 && cur.escapeCards > 0));
+      const simBtn = document.getElementById("disconnectSimBtn");
+      if (simBtn) simBtn.disabled = !state || state.phase === "finished";
+
+      document.getElementById("playersList").innerHTML = state.players.map((p, idx) => {
+        const count = Object.keys(state.owners).filter((k) => state.owners[k] === p.id).length;
+        const connTag = p.connStatus === "away" ? " · 자리비움" : p.connStatus === "disconnected" ? " · 유예중" : p.bankrupt ? " · 이탈" : "";
+        return `<div class="p-2 rounded-lg border ${idx === state.turnIndex ? "border-amber-400 bg-amber-400/10" : "border-white/10 bg-slate-950/60"} ${p.bankrupt ? "opacity-45" : ""}">
+          <div class="flex items-center justify-between text-xs font-black">
+            <span class="flex items-center gap-1.5"><span class="token" style="background:${p.color}">${idx + 1}</span>${p.name}${connTag}</span>
+            <span class="text-amber-300">${p.bankrupt ? "-" : `${fmt(p.money)}원`}</span>
+          </div>
+          <div class="text-[10px] text-slate-400 mt-0.5">${TILES[p.pos].name} · 땅 ${count} · 우대 ${p.passCards} · 탈출 ${p.escapeCards}${p.islandTurns > 0 ? ` · 무인도(${p.islandTurns}턴)` : ""}</div>
+        </div>`;
+      }).join("");
+
+      const logBox = document.getElementById("logBox");
+      logBox.innerHTML = state.logs.slice(-26).reverse().map((l) => `<div class="px-1.5 py-0.5 rounded bg-slate-950/60">${l}</div>`).join("");
+
       clearTimeout(aiTimer);
-      if (state.mode === "AI" && cur.isAI && !isBusy) aiTimer = setTimeout(rollDice, 520);
+      if (state.phase === "playing" && cur.isAI && state.mode === "AI" && !isBusy) {
+        aiTimer = setTimeout(() => { rollDice(); }, 520);
+      }
     }
 
-    try {
-      document.getElementById("guideList").innerHTML = TILES.filter((t) => t.price).map((t) => `<div class="px-2 py-1 rounded bg-slate-950 border border-white/10 flex justify-between"><span>${t.id}. ${t.name}</span><span class="text-amber-300">${t.price}만</span></div>`).join("");
-      document.getElementById("boardGrid").addEventListener("click", async (e) => {
-        const el = e.target.closest("[data-tile-id]");
-        if (!el) return;
-        const id = Number(el.dataset.tileId), t = TILES[id];
-        document.getElementById("tileInspect").textContent = `${id}. ${t.name} · ${t.price ? `${t.price}만` : t.desc}`;
-        if (selectingTravel && id !== 30 && canAct()) {
-          selectingTravel = false; state.players[state.turnIndex].pendingTravel = false; state.players[state.turnIndex].pos = id;
-          nextTurn(); await pushRoomState(); syncUI();
+    function bindEvents() {
+      document.getElementById("boardGrid")?.addEventListener("click", (e) => {
+        const tileEl = e.target.closest("[data-tile-id]");
+        if (!tileEl) return;
+        const id = Number(tileEl.dataset.tileId);
+        const t = TILES[id];
+        const ownerId = state ? getOwnerId(id) : null;
+        const ownerName = (ownerId !== null && state.players[ownerId]) ? state.players[ownerId].name : "무주지";
+        document.getElementById("tileInspect").textContent = `${id}. ${t.name} · 주인: ${ownerName} · ${t.price ? `${t.price}만 / ${t.toll ? `통행료 ${t.toll}만` : `통행료 ${t.rents[0]}~${t.rents[4]}만`}` : t.desc}`;
+        if (selectingTravel && id !== 30) { selectingTravel = false; doSpaceTravel(id); }
+      });
+
+      document.getElementById("backLobbyBtn")?.addEventListener("click", openLobby);
+      document.getElementById("lobbyFbBtn")?.addEventListener("click", () => openModal("fbModal"));
+      document.getElementById("startAi2Btn")?.addEventListener("click", () => {
+        document.getElementById("playerNameInput").value = (document.getElementById("lobbyNameInput").value || "플레이어1").trim();
+        startOfflineGame("ai2");
+      });
+      document.getElementById("startAi4Btn")?.addEventListener("click", () => {
+        document.getElementById("playerNameInput").value = (document.getElementById("lobbyNameInput").value || "플레이어1").trim();
+        startOfflineGame("ai4");
+      });
+      document.getElementById("lobbyCreateBtn")?.addEventListener("click", async () => {
+        document.getElementById("modeSelect").value = document.getElementById("lobbySyncSelect").value;
+        document.getElementById("playerNameInput").value = (document.getElementById("lobbyNameInput").value || "방장").trim();
+        document.getElementById("maxPlayersSelect").value = document.getElementById("lobbyMaxPlayers").value;
+        document.getElementById("roomControls").classList.remove("hidden");
+        await createRoom();
+      });
+      document.getElementById("lobbyJoinBtn")?.addEventListener("click", async () => {
+        document.getElementById("modeSelect").value = document.getElementById("lobbySyncSelect").value;
+        document.getElementById("playerNameInput").value = (document.getElementById("lobbyNameInput").value || "참가자").trim();
+        document.getElementById("roomCodeInput").value = (document.getElementById("lobbyRoomCode").value || "").trim().toUpperCase();
+        document.getElementById("roomControls").classList.remove("hidden");
+        await joinRoom();
+      });
+
+      document.getElementById("modeSelect")?.addEventListener("change", (e) => {
+        const v = e.target.value;
+        document.getElementById("roomControls").classList.toggle("hidden", !(v === "bc" || v === "firebase"));
+        if (v === "ai2" || v === "ai4") startOfflineGame();
+      });
+
+      document.getElementById("rollBtn")?.addEventListener("click", rollDice);
+      document.getElementById("escapeBtn")?.addEventListener("click", useEscape);
+      document.getElementById("createRoomBtn")?.addEventListener("click", createRoom);
+      document.getElementById("joinRoomBtn")?.addEventListener("click", joinRoom);
+      document.getElementById("startPvpBtn")?.addEventListener("click", startPvp);
+      document.getElementById("resetMatchBtn")?.addEventListener("click", () => startOfflineGame());
+
+      document.getElementById("copyRoomBtn")?.addEventListener("click", () => {
+        const code = roomCode || (document.getElementById("roomCodeInput").value || "").trim().toUpperCase();
+        if (!code) return;
+        const link = `${location.origin}${location.pathname}?room=${encodeURIComponent(code)}`;
+        navigator.clipboard?.writeText(link).catch(() => {});
+        toast(`초대 링크 복사됨: ${code}`);
+      });
+
+      document.getElementById("disconnectSimBtn")?.addEventListener("click", async () => {
+        closeModal("fbModal");
+        if (!state || state.phase === "finished") return;
+        const cur = state.players[state.turnIndex];
+        if (!cur) return;
+        cur.connStatus = "disconnected";
+        cur.disconnectedAt = Date.now() - (GRACE_MS - 10000);
+        state.logs.push(`🧪 ${cur.name} 이탈 시뮬레이션 (75초 유예 테스트)`);
+        await pushState();
+        toast("75초 유예 테스트 시작");
+      });
+
+      document.getElementById("openGuideBtn")?.addEventListener("click", () => openModal("guideModal"));
+      document.getElementById("closeGuideBtn")?.addEventListener("click", () => closeModal("guideModal"));
+      document.getElementById("closeActionModalBtn")?.addEventListener("click", closeActionModal);
+
+      document.getElementById("openFbBtn")?.addEventListener("click", () => {
+        document.getElementById("fbApiKey").value = fbConfig.apiKey || "";
+        document.getElementById("fbAuthDomain").value = fbConfig.authDomain || "";
+        document.getElementById("fbDatabaseURL").value = fbConfig.databaseURL || "";
+        document.getElementById("fbProjectId").value = fbConfig.projectId || "";
+        document.getElementById("fbAppId").value = fbConfig.appId || "";
+        openModal("fbModal");
+      });
+      document.getElementById("closeFbBtn")?.addEventListener("click", () => closeModal("fbModal"));
+      document.getElementById("saveFbBtn")?.addEventListener("click", async () => {
+        saveFbConfig({
+          apiKey: document.getElementById("fbApiKey").value.trim(),
+          authDomain: document.getElementById("fbAuthDomain").value.trim(),
+          databaseURL: document.getElementById("fbDatabaseURL").value.trim(),
+          projectId: document.getElementById("fbProjectId").value.trim(),
+          appId: document.getElementById("fbAppId").value.trim()
+        });
+        fbDb = null;
+        closeModal("fbModal");
+        toast("Firebase 설정이 저장되었습니다.");
+        if (roomCode && transport === "firebase") await startTransport(roomCode);
+      });
+      document.getElementById("clearFbBtn")?.addEventListener("click", () => {
+        localStorage.removeItem(FB_STORAGE_KEY);
+        fbConfig = { ...DEFAULT_FB_CONFIG };
+        fbDb = null;
+        document.getElementById("fbApiKey").value = DEFAULT_FB_CONFIG.apiKey;
+        document.getElementById("fbAuthDomain").value = DEFAULT_FB_CONFIG.authDomain;
+        document.getElementById("fbDatabaseURL").value = DEFAULT_FB_CONFIG.databaseURL;
+        document.getElementById("fbProjectId").value = DEFAULT_FB_CONFIG.projectId;
+        document.getElementById("fbAppId").value = DEFAULT_FB_CONFIG.appId;
+        toast("내장 기본값으로 복원되었습니다.");
+      });
+
+      document.addEventListener("visibilitychange", async () => {
+        if (transport !== "firebase" || !roomCode || !state?.players?.[myPlayerId]) return;
+        const db = await initFirebase();
+        if (!db) return;
+        const pRef = ref(db, `rooms/${roomCode}/players/${myPlayerId}`);
+        if (document.hidden) {
+          await update(pRef, { connStatus: "away", lastSeen: Date.now() }).catch(() => {});
+        } else {
+          await update(pRef, { connStatus: "online", disconnectedAt: null, lastSeen: Date.now() }).catch(() => {});
         }
       });
-      document.getElementById("backLobbyBtn").onclick = () => openModal("lobbyOverlay");
-      document.getElementById("startAi2Btn").onclick = () => startOffline("ai2");
-      document.getElementById("startAi4Btn").onclick = () => startOffline("ai4");
-      document.getElementById("lobbyCreateBtn").onclick = () => createPvpRoom(document.getElementById("lobbyRoomCode").value, Number(document.getElementById("lobbyMaxPlayers").value));
-      document.getElementById("lobbyJoinBtn").onclick = () => joinPvpRoom(document.getElementById("lobbyRoomCode").value);
-      document.getElementById("createRoomBtn").onclick = () => createPvpRoom(document.getElementById("roomCodeInput").value, Number(document.getElementById("maxPlayersSelect").value));
-      document.getElementById("joinRoomBtn").onclick = () => joinPvpRoom(document.getElementById("roomCodeInput").value);
-      document.getElementById("startPvpBtn").onclick = startPvpMatch;
-      document.getElementById("copyRoomBtn").onclick = () => { navigator.clipboard?.writeText(location.href); toast("링크 복사됨"); };
-      document.getElementById("modeSelect").onchange = (e) => {
-        const v = e.target.value;
-        document.getElementById("roomControls").classList.toggle("hidden", v !== "pvp");
-        if (v === "ai2" || v === "ai4") startOffline(v);
-      };
-      document.getElementById("rollBtn").onclick = rollDice;
-      document.getElementById("resetMatchBtn").onclick = () => state?.mode === "PVP" ? createPvpRoom(roomCode, state.players.length) : startOffline(document.getElementById("modeSelect").value);
-      document.getElementById("openGuideBtn").onclick = () => openModal("guideModal");
-      document.getElementById("closeGuideBtn").onclick = () => closeModal("guideModal");
-      document.getElementById("closeActionModalBtn").onclick = () => { if (modalResolve) modalResolve(null); else closeModal("actionModal"); };
-      document.getElementById("lobbyFbBtn").onclick = () => openModal("fbModal");
-      document.getElementById("openFbBtn").onclick = () => openModal("fbModal");
-      document.getElementById("closeFbBtn").onclick = () => closeModal("fbModal");
-      document.getElementById("saveFbBtn").onclick = () => { fbConfig = { apiKey: fbApiKey.value, authDomain: fbAuthDomain.value, databaseURL: fbDatabaseURL.value, projectId: fbProjectId.value, appId: fbAppId.value }; localStorage.setItem(FB_KEY, JSON.stringify(fbConfig)); closeModal("fbModal"); toast("저장됨"); };
-      document.getElementById("clearFbBtn").onclick = () => { localStorage.removeItem(FB_KEY); fbConfig = { ...DEFAULT_FB_CONFIG }; toast("기본값 복원"); };
-      document.getElementById("disconnectSimBtn").onclick = async () => { closeModal("fbModal"); if (state) { state.logs.push("⏳ 75초 유예 시뮬레이션 기록"); nextTurn(); await pushRoomState(); syncUI(); } };
 
-      hbTimer = setInterval(async () => {
-        if (!state || state.mode !== "PVP" || !roomCode) return;
-        const me = state.players.find((p) => p.clientId === CLIENT_ID);
-        if (me) { me.lastSeen = Date.now(); const db = getDb(); if (db && document.getElementById("lobbySyncSelect").value === "firebase") update(ref(db, `rooms/${roomCode}/state/players/${me.id}`), { lastSeen: me.lastSeen }).catch(() => {}); }
-      }, 15000);
+      setInterval(async () => {
+        if (transport === "firebase" && roomCode && state?.players?.[myPlayerId] && !document.hidden) {
+          const db = await initFirebase();
+          if (db) {
+            await update(ref(db, `rooms/${roomCode}/players/${myPlayerId}`), {
+              connStatus: "online",
+              disconnectedAt: null,
+              lastSeen: Date.now()
+            }).catch(() => {});
+          }
+        }
+        await settleGraceAndStuckTurns();
+      }, 5000);
+    }
 
-      startOffline("ai4");
-      openModal("lobbyOverlay");
-    } catch (e) { showErr(e.message); }
+    document.getElementById("guideList").innerHTML = TILES.filter((t) => t.price).map((t) =>
+      `<div class="px-2 py-1 rounded bg-slate-950 border border-white/10 flex justify-between gap-2"><span class="truncate">${t.id}. ${t.name}</span><span class="text-amber-300">${t.price}만 / ${t.toll ? `${t.toll}만` : `${t.rents[0]}~${t.rents[4]}만`}</span></div>`
+    ).join("");
+
+    document.getElementById("lobbyNameInput").value = session.nick;
+    document.getElementById("playerNameInput").value = session.nick;
+    const presetRoom = urlRoom || session.room || "";
+    document.getElementById("lobbyRoomCode").value = presetRoom;
+    document.getElementById("roomCodeInput").value = presetRoom;
+
+    bindEvents();
+    startOfflineGame();
+    openLobby();
   </script>
 </body>
 </html>
