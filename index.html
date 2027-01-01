@@ -462,7 +462,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <script type="module">
-    import { initializeApp, deleteApp, getApps } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
     import { getDatabase, ref, set, update, get, onValue, onDisconnect, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
 
     const DEFAULT_FB_CONFIG = {
@@ -1199,8 +1199,8 @@
         }
 
         await moveSteps(p, d1 + d2, true);
-        if (state.phase === "playing") {
-          if (isDouble && p.islandTurns === 0 && !p.bankrupt) toast("더블! 한 번 더!");
+        if (state.phase === "playing" && !p.bankrupt) {
+          if (isDouble && p.islandTurns === 0) toast("더블! 한 번 더!");
           else advanceTurn();
         }
       } finally {
@@ -1226,8 +1226,20 @@
       const t = TILES[id];
       if (id === 0) return;
       if (t.type === "island") { sendToIsland(p); state.logs.push(`🏝️ ${p.name} 무인도 도착`); return; }
-      if (t.type === "welfare_pay") { p.money -= 15; state.welfare += 15; if (p.money < 0) await bankruptPlayer(p, null); return; }
-      if (t.type === "welfare_claim") { p.money += state.welfare; state.welfare = 0; return; }
+      if (t.type === "welfare_pay") {
+        p.money -= 15;
+        state.welfare += 15;
+        state.logs.push(`🏛️ ${p.name} 사회복지기금 15만 납부`);
+        if (p.money < 0) await bankruptPlayer(p, null);
+        return;
+      }
+      if (t.type === "welfare_claim") {
+        const claim = state.welfare;
+        p.money += claim;
+        state.welfare = 0;
+        state.logs.push(`🎁 ${p.name} 사회복지기금 ${fmt(claim)}원 수령`);
+        return;
+      }
       if (t.type === "space_travel") { p.pendingTravel = true; return; }
       if (t.type === "key") { await drawGoldenKey(p); return; }
 
@@ -1256,11 +1268,11 @@
         if (!opts.length) return;
         if (p.isAI) {
           const pick = opts[opts.length - 1];
-          if (p.money >= pick.cost + 25) { p.money -= pick.cost; state.buildings[String(id)][pick.k] = true; }
+          if (p.money >= pick.cost + 25) { p.money -= pick.cost; state.buildings[String(id)][pick.k] = true; state.logs.push(`🏗️ ${p.name} ${t.name} ${pick.label} 증축`); }
         } else {
           const pick = await askModal(`🏗️ ${t.name} 증축`, `<p class="text-xs">별장 ${b.villa ? "✅" : "⬜"} · 빌딩 ${b.building ? "✅" : "⬜"} · 호텔 ${b.hotel ? "✅" : "⬜"}</p>`,
             [...opts.map((o) => ({ label: o.label, value: o, cls: "px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 text-xs font-black" })), { label: "취소", value: null }]);
-          if (pick) { p.money -= pick.cost; state.buildings[String(id)][pick.k] = true; }
+          if (pick) { p.money -= pick.cost; state.buildings[String(id)][pick.k] = true; state.logs.push(`🏗️ ${p.name} ${t.name} ${pick.label} 증축`); }
         }
         return;
       }
@@ -1271,30 +1283,78 @@
       const level = (b.villa ? 1 : 0) + (b.building ? 1 : 0) + (b.hotel ? 1 : 0);
       const toll = t.toll ? t.toll : (t.rents[Math.min(t.rents.length - 1, level + (b.hotel ? 1 : 0))] || t.rents[0]);
       if (p.passCards > 0) {
-        if (p.isAI) { p.passCards -= 1; return; }
-        const usePass = await askModal("🎫 우대권", `<p>${owner.name} 소유 ${t.name} 통행료 ${fmt(toll)}원 면제?</p>`,
-          [{ label: "사용", value: true, cls: "px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 text-xs font-black" }, { label: "지불", value: false }]);
-        if (usePass) { p.passCards -= 1; return; }
+        if (p.isAI) {
+          p.passCards -= 1;
+          state.logs.push(`🎫 ${p.name} 우대권 사용 (${t.name} ${fmt(toll)}원 면제)`);
+          return;
+        }
+        const usePass = await askModal(
+          "🎫 우대권 사용",
+          `<p><strong>${owner.name}</strong> 소유 <strong>${t.name}</strong><br/>통행료 <strong class="text-rose-400 text-lg">${fmt(toll)}원</strong>을 면제받으시겠습니까?</p>`,
+          [
+            { label: "우대권 사용 (면제)", value: true, cls: "px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 text-xs font-black" },
+            { label: "현금 지불", value: false }
+          ]
+        );
+        if (usePass) {
+          p.passCards -= 1;
+          state.logs.push(`🎫 ${p.name} 우대권으로 ${fmt(toll)}원 면제`);
+          return;
+        }
       }
+
       if (p.money >= toll) {
-        p.money -= toll; owner.money += toll;
+        p.money -= toll;
+        owner.money += toll;
         state.logs.push(`💸 ${p.name} → ${owner.name} 통행료 ${fmt(toll)}원 (${t.name})`);
+        toast(`💸 ${p.name} → ${owner.name} 통행료 ${fmt(toll)}원 지불!`);
+        if (!p.isAI) {
+          await askModal(
+            "💸 통행료 지불",
+            `<div class="text-center space-y-2">
+              <div class="text-xs text-slate-300"><strong>${owner.name}</strong> 소유 <strong>${t.name}</strong></div>
+              <div class="text-2xl font-black text-rose-400">-${fmt(toll)}원</div>
+              <div class="text-xs text-slate-400">남은 현금: <strong class="text-amber-300">${fmt(p.money)}원</strong></div>
+            </div>`,
+            [{ label: "확인", value: true, cls: "px-4 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black" }]
+          );
+        } else {
+          await sleep(450);
+        }
       } else {
-        owner.money += Math.max(0, p.money); p.money = 0;
+        const paid = Math.max(0, p.money);
+        owner.money += paid;
+        p.money = 0;
+        state.logs.push(`🚨 ${p.name} 파산! (${owner.name}에게 ${fmt(paid)}원 양도 후 파산)`);
+        toast(`🚨 ${p.name} 파산!`);
         await bankruptPlayer(p, owner);
       }
     }
 
     async function doSpaceTravel(targetId) {
+      if (isBusy) return;
       isBusy = true;
+      selectingTravel = false;
+      syncUI();
       try {
         const p = state.players[state.turnIndex];
         p.pendingTravel = false;
-        if (targetId < p.pos && targetId !== 10) { p.money += 20; p.laps += 1; }
-        p.pos = targetId; renderBoard(targetId);
+        if (targetId < p.pos && targetId !== 10) {
+          p.money += 20;
+          p.laps += 1;
+          state.logs.push(`💰 ${p.name} 우주여행 출발지 경유 월급 +20만`);
+        }
+        p.pos = targetId;
+        renderBoard(targetId);
+        await sleep(180);
         await resolveTile(p, targetId);
-        if (state.phase === "playing") advanceTurn();
-      } finally { isBusy = false; await pushState(); }
+        if (state.phase === "playing" && !p.bankrupt) {
+          advanceTurn();
+        }
+      } finally {
+        isBusy = false;
+        await pushState();
+      }
     }
 
     async function drawGoldenKey(p) {
@@ -1329,12 +1389,36 @@
     async function bankruptPlayer(p, creditor) {
       p.bankrupt = true;
       p.connStatus = "eliminated";
-      Object.keys(state.owners).forEach((k) => { if (state.owners[k] === p.id) setOwner(Number(k), creditor && !creditor.bankrupt ? creditor.id : null); });
+      Object.keys(state.owners).forEach((k) => {
+        if (state.owners[k] === p.id) {
+          setOwner(Number(k), creditor && !creditor.bankrupt ? creditor.id : null);
+        }
+      });
+
       const alive = state.players.filter((x) => !x.bankrupt);
-      if (alive.length === 1) {
+      if (alive.length <= 1) {
         state.phase = "finished";
-        await askModal("🏆 우승", `<p><strong>${alive[0].name}</strong> 승리 (${fmt(alive[0].money)}원)</p>`, [{ label: "새 게임", value: true, cls: "px-4 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black" }]);
-        startOfflineGame();
+        const winner = alive[0];
+        if (winner) {
+          state.logs.push(`🏆 최종 우승: ${winner.name} (${fmt(winner.money)}원)`);
+        }
+        await pushState();
+        if (winner) {
+          const restart = await askModal(
+            "🏆 게임 종료 · 최종 우승!",
+            `<div class="text-center space-y-2">
+              <div class="text-3xl">👑</div>
+              <div class="text-lg font-black text-amber-300">${winner.name} 승리!</div>
+              <div class="text-xs text-slate-300">최종 보유 현금: <strong>${fmt(winner.money)}원</strong></div>
+            </div>`,
+            [
+              { label: "로비로 이동", value: "lobby", cls: "px-4 py-1.5 rounded-lg bg-slate-700 text-xs font-bold" },
+              { label: "새 게임", value: "new", cls: "px-4 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black" }
+            ]
+          );
+          if (restart === "lobby") openLobby();
+          else if (state.mode === "AI") startOfflineGame();
+        }
       }
     }
 
@@ -1393,7 +1477,9 @@
         const ownerId = state ? getOwnerId(id) : null;
         const ownerName = (ownerId !== null && state.players[ownerId]) ? state.players[ownerId].name : "무주지";
         document.getElementById("tileInspect").textContent = `${id}. ${t.name} · 주인: ${ownerName} · ${t.price ? `${t.price}만 / ${t.toll ? `통행료 ${t.toll}만` : `통행료 ${t.rents[0]}~${t.rents[4]}만`}` : t.desc}`;
-        if (selectingTravel && id !== 30) { selectingTravel = false; doSpaceTravel(id); }
+        if (selectingTravel && id !== 30 && !isBusy) {
+          doSpaceTravel(id);
+        }
       });
 
       document.getElementById("backLobbyBtn")?.addEventListener("click", openLobby);
